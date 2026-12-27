@@ -13,8 +13,9 @@ if ! supports_node; then
   exit 1
 fi
 if [[ ! -d node_modules ]]; then npm ci; fi
-if [[ -f .local/notes-state.json ]]; then
-  state=$(node scripts/archive.mjs status)
-  if [[ "$state" == cold ]]; then ./publish.sh --restore; fi
-fi
+case "${1:-}" in
+  list) exec ./publish.sh --list ;;
+  edit) ./publish.sh --restore "${2:?请提供笔记路径，例如 compilers/lec-08}"; set -- dev ;;
+  new) node scripts/sparse.mjs new "${2:?请提供笔记路径，例如 essays/journal/spring}" "${3:-}"; set -- dev ;;
+esac
 npm run "${1:-dev}"

@@ -218,3 +218,20 @@ test('public per-note PV, owner-only calendar totals, Shanghai rollover, idempot
   await call(400, stats + 'year&end=2026-02-30', owner)
   await call(400, stats + 'week', owner)
 })
+test('new highlights fetch only the quoted article and replies reuse their thread', async (t) => {
+  const { login, call } = fixture(t)
+  const reader = await login(83)
+  const note = catalog.get('note')
+  const lookups = []
+  note.lookup = async (id) => {
+    lookups.push(id)
+    return note.blocks.get(id)
+  }
+  t.after(() => delete note.lookup)
+  const endpoint = 'articles/note/comments'
+  await call(401, endpoint, null, 'POST', anchor)
+  await call(409, endpoint, reader, 'POST', { ...anchor, block: undefined })
+  const { thread } = await call(200, endpoint, reader, 'POST', anchor)
+  await call(200, endpoint, reader, 'POST', { thread, text: '回复' })
+  assert.deepEqual(lookups, ['p-abc'])
+})

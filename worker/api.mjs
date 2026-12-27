@@ -208,10 +208,10 @@ export async function handle(request, env, catalog, { now = Date.now(), outbound
         if (!inserted) return fail(409, '讨论已删除，请重新划线')
         return json({ thread })
       }
-      const original = note.blocks?.get(block)
+      if (typeof block !== 'string' || !block.startsWith('p-')) return fail(409, '请选择正文段落')
+      const original = note.lookup ? await note.lookup(block) : note.blocks?.get(block)
       if (
         !original ||
-        !block.startsWith('p-') ||
         !Number.isSafeInteger(start) ||
         start < 0 ||
         typeof quote !== 'string' ||

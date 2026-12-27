@@ -33,12 +33,18 @@ if (mode === 'build') {
   manage({ site })
   // A publish from another terminal can evict all public originals.
   // Close this loopback preview before its watcher regenerates an empty site.
-  function stopIfArchived() {
+  function archived() {
     const file = '.local/notes-state.json'
-    if (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).cold) {
+    return existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).cold
+  }
+  let lastCold = archived()
+  function stopIfArchived() {
+    const cold = archived()
+    if (cold && !lastCold) {
       console.log('发布后已清理本机副本，预览已停止。下次请运行 ./start.sh。')
       process.exit(0)
     }
+    lastCold = cold
   }
   watch('.local', (_, name) => {
     if (name === 'notes-state.json') stopIfArchived()

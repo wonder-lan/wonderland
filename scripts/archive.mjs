@@ -108,9 +108,9 @@ export function restore(root, dir, commit) {
   console.log('已恢复并校验 ' + files.length + ' 个文件。')
 }
 
-export function offload(root, dir, commit, tree) {
+export function offload(root, dir, commit, tree, full = null) {
   check(tree.sha === commit, '私有仓库版本不匹配')
-  const files = verifyRemote(dir, tree)
+  const files = verifyRemote(dir, tree, full)
   // The remote may have accepted the prior snapshot while an editor kept writing.
   // Keep the entire local tree if its current publication plan is different.
   check(
@@ -184,17 +184,20 @@ if (process.argv[1] && import.meta.url === pathToFileURL(fs.realpathSync(process
 
 // GitHub exposes each stored Git blob ID. Compare the complete private tree,
 // including the manifest, before allowing any original to be removed.
-export function verifyRemote(dir, tree) {
+export function verifyRemote(dir, tree, full = null) {
   const files = verify(dir)
   const expected = new Set([...files.map((f) => f.name), 'archive.json'])
   check(tree.truncated === false && Array.isArray(tree.tree), '远端文件清单不完整')
   for (const entry of tree.tree) {
-    if (entry.type === 'tree') continue
+    if (entry.type === 'tree' || (full && !expected.has(entry.path))) continue
     check(
       entry.type === 'blob' && entry.mode === '100644' && expected.delete(entry.path),
       '远端文件异常 ' + entry.path,
     )
-    const bytes = fs.readFileSync(path.join(dir, entry.path))
+    const bytes =
+      full && entry.path === 'archive.json'
+        ? Buffer.from(JSON.stringify(full, null, 2) + '\n')
+        : fs.readFileSync(path.join(dir, entry.path))
     const id = createHash('sha1')
       .update('blob ' + bytes.byteLength + '\0')
       .update(bytes)
