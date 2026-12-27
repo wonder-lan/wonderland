@@ -59,34 +59,6 @@ const directory = computed(
 )
 const reading = computed(() => !!(fm.value.noteId || fm.value.shared))
 const iconOnly = computed(() => !!(fm.value.home || directory.value || reading.value))
-const header = ref()
-
-// Paint the same slice of the page gradient behind the sticky navigation.
-// Only the header changes on scroll. The article can resize as images load.
-onMounted(() => {
-  watch(
-    reading,
-    (enabled, _, cleanup) => {
-      if (!enabled) return
-      const bar = header.value
-      const align = () => bar.style.setProperty('--wash-y', -window.scrollY + 'px')
-      const resize = new ResizeObserver(([entry]) => {
-        bar.style.setProperty('--wash-height', entry.contentRect.height + 'px')
-        align()
-      })
-      resize.observe(document.body)
-      align()
-      window.addEventListener('scroll', align, { passive: true })
-      cleanup(() => {
-        resize.disconnect()
-        window.removeEventListener('scroll', align)
-        bar.style.removeProperty('--wash-height')
-        bar.style.removeProperty('--wash-y')
-      })
-    },
-    { immediate: true },
-  )
-})
 const dialog = ref(),
   query = ref(''),
   input = ref(),
@@ -153,7 +125,6 @@ onUnmounted(() => window.removeEventListener('keydown', key))
 </script>
 <template>
   <header
-    ref="header"
     class="site-header"
     :class="{ landing: fm.home, browsing: directory || reading, reading }"
   >

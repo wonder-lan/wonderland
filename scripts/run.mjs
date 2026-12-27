@@ -17,7 +17,10 @@ const options = {
 const site = 'http://127.0.0.1:' + options.port + base.slice(0, -1)
 if (mode === 'build') {
   const snapshot = process.env.WONDERLAND_SNAPSHOT
-  collect(process.cwd(), snapshot ? (sources) => exportNotes(snapshot, sources) : undefined)
+  collect(
+    process.cwd(),
+    snapshot ? (sources, notes) => exportNotes(snapshot, sources, notes) : undefined,
+  )
   await build(dir)
 } else if (mode === 'manage') {
   manage({ site })

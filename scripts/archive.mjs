@@ -10,7 +10,7 @@ const check = (ok, message) => {
   if (!ok) throw new Error(message)
 }
 const json = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
-const safe = (base, name) => {
+export const safe = (base, name) => {
   const parts = name.split('/')
   const [area, section, group] = parts
   const last = parts.at(-1)
@@ -38,12 +38,12 @@ const safe = (base, name) => {
   return f
 }
 
-function inventory(sources) {
+export function inventory(sources) {
   return [...sources]
     .map(([name, bytes]) => ({ name, size: bytes.length, sha256: digest(bytes) }))
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
 }
-export function exportNotes(dir, sources) {
+export function exportNotes(dir, sources, notes) {
   const files = inventory(sources)
   for (const { name } of files) {
     const to = safe(dir, name)
@@ -52,7 +52,7 @@ export function exportNotes(dir, sources) {
   }
   fs.writeFileSync(
     path.join(dir, 'archive.json'),
-    JSON.stringify({ version: 1, files }, null, 2) + '\n',
+    JSON.stringify({ version: 1, files, notes }, null, 2) + '\n',
     { flag: 'wx' },
   )
   console.log(

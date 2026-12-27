@@ -79,6 +79,7 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
     index = [],
     files = new Map(),
     sources = new Map(),
+    references = {},
     categories = [],
     routes = new Set()
   const pages = path.join(root, 'docs/pages')
@@ -121,8 +122,12 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
       routes.add(url)
       // Only visible, public Markdown and assets actually used by this build.
       sources.set(ref.name, Buffer.from(doc.original))
+      const assets = []
+      references[ref.name] = { id: meta.id, title: meta.title, assets }
       for (const [rel, { bytes }] of images) {
-        sources.set(path.relative(root, path.join(doc.folder, rel)), bytes)
+        const asset = path.relative(root, path.join(doc.folder, rel))
+        sources.set(asset, bytes)
+        assets.push(asset)
         files.set(path.join(pages, section, group, ...parts, rel), bytes)
       }
       note = { ...info, id: meta.id, url: url + '.html' }
@@ -140,9 +145,16 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
         const bytes = fs.readFileSync(src)
         if (bytes.subarray(0, 5).toString() !== '%PDF-') throw Error('无效 PDF · ' + ref.name)
         sources.set(path.relative(root, src), bytes)
+        assets.push(path.relative(root, src))
         note.pdf = '/' + [section, group, ...parts, 'assets', meta.pdf].join('/')
         files.set(path.join(pages, 'public', note.pdf), bytes)
       }
+      assets.sort()
+      const quotes = JSON.stringify(
+        Object.fromEntries(blocks.filter((b) => b.id.startsWith('p-')).map((b) => [b.id, b.text])),
+      )
+      note.blockKey = createHash('sha256').update(quotes).digest('hex')
+      files.set(path.join(pages, 'public', 'paragraphs', note.blockKey + '.json'), quotes)
       ref.url = note.url
       index.push({ id: meta.id, blocks })
       files.set(path.join(pages, url + '.md'), page({ title: meta.title, noteId: meta.id }, body))
@@ -150,6 +162,18 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
     ids.add(note.id)
     if (!byGroup.has(group)) byGroup.set(group, [])
     byGroup.get(group).push(note)
+  }
+  // CI only receives the title and opaque link of *listed* protected notes.
+  // Their payloads and the author's private tree remain on the authoring device.
+  if (process.env.WONDERLAND_CLOUD && root === process.cwd()) {
+    const { locked } = JSON.parse(fs.readFileSync(process.env.WONDERLAND_CLOUD, 'utf8'))
+    for (const { group, id, title } of locked) {
+      if (!/^[a-f0-9]{40}$/.test(id) || typeof title !== 'string' || ids.has(id))
+        throw Error('Invalid protected link')
+      if (!byGroup.has(group)) byGroup.set(group, [])
+      byGroup.get(group).push({ id, title, url: '/read/?n=' + id, locked: true })
+      ids.add(id)
+    }
   }
   for (const { id, name, groups, showWhenEmpty } of catalog) {
     const category = { id, name, groups: [] }
@@ -179,14 +203,15 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
       ],
     }),
   )
-  return { files, categories, index, scopes, ids, sources }
+  files.set(path.join(pages, 'public', 'wonderland-index.json'), JSON.stringify(categories))
+  return { files, categories, index, scopes, ids, sources, references }
 }
 
 export function collect(root = process.cwd(), snapshot) {
   const pages = path.join(root, 'docs/pages')
   const generated = path.join(root, 'docs/.vitepress/theme/generated')
-  const { files, categories, index, scopes, ids, sources } = plan(root)
-  snapshot?.(sources)
+  const { files, categories, index, scopes, ids, sources, references } = plan(root)
+  snapshot?.(sources, references)
   if (fs.existsSync(pages))
     for (const name of fs.readdirSync(pages, { recursive: true })) {
       const file = path.join(pages, name)

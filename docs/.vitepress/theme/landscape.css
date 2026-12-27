@@ -336,6 +336,18 @@ body:has(.reader, .share-page) {
     radial-gradient(ellipse 43% 38% at 100% 36%, var(--wash-a), transparent),
     radial-gradient(ellipse 37% 60% at 0% 85%, var(--wash-b), transparent),
     linear-gradient(159deg, var(--wash-a) -10%, transparent 27% 68%, var(--wash-b)), var(--bg);
+  isolation: isolate;
+}
+/* One viewport-sized canvas. Neither image loading nor article length changes
+   the stops. The sticky header paints the very same top strip. */
+body:has(.reader, .share-page)::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  z-index: -1;
   background: var(--reading-wash);
   background-repeat: no-repeat;
 }
@@ -346,9 +358,10 @@ body:has(.reader, .share-page) {
 }
 body:has(.reader, .share-page) .site-header.reading {
   background: var(--reading-wash);
-  background-size: 100% var(--wash-height, 100dvh);
+  background-size: 100% 100vh;
+  background-size: 100% 100lvh;
   background-repeat: no-repeat;
-  background-position-y: var(--wash-y, 0px);
+  background-position: top left;
   box-shadow: 0 1px color-mix(in srgb, var(--muted) 22%, transparent);
 }
 body:has(.share-page) .reader-menu {
