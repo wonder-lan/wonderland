@@ -1,6 +1,7 @@
 name = "wonderland-api"
 main = "./index.mjs"
 compatibility_date = "2025-09-01"
+compatibility_flags = ["fetch_redirect_error"]
 workers_dev = true
 preview_urls = false
 [[ratelimits]]
