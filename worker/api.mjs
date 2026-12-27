@@ -108,6 +108,15 @@ export async function handle(request, env, catalog, { now = Date.now(), outbound
       const { success } = await env.API_LIMIT.limit({ key: 'wonderland:' + ip })
       if (!success) return fail(429, '请求过于频繁，请稍后重试')
     }
+    // Publish shared packets outside the public Pages repository and its Git history.
+    if (method === 'GET' && /^\/api\/bundles\/[a-f0-9]{40}\.json$/.test(path) && env.BUNDLES) {
+      const asset = new URL('/' + path.split('/').pop(), url.origin)
+      const response = await env.BUNDLES.fetch(new Request(asset))
+      if (!response.ok) return fail(404, '分享链接不可用')
+      return new Response(response.body, {
+        headers: { ...headers, 'Content-Type': 'application/json; charset=utf-8' },
+      })
+    }
     const user = await session(request, sql, now)
     const owner = !!identity(user, env)?.owner
     if (path.startsWith('/api/auth/'))

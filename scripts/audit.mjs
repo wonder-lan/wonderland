@@ -5,6 +5,8 @@ import path from 'node:path'
 const read = (name) =>
   JSON.parse(fs.readFileSync('docs/.vitepress/theme/generated/' + name + '.json', 'utf8'))
 const dist = 'docs/.vitepress/dist'
+// The Worker assets directory is also required on sites without shared notes.
+fs.mkdirSync(path.join(dist, 'bundles'), { recursive: true })
 const catalog = read('catalog')
 const notes = catalog.flatMap((c) => c.groups.flatMap((g) => g.notes))
 const expected = new Set([

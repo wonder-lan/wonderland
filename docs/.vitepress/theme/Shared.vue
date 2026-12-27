@@ -54,7 +54,9 @@ async function load() {
   const current = ++revision
   try {
     if (!/^[a-f0-9]{40}$/.test(props.token)) throw Error()
-    const response = await fetch(withBase('/bundles/' + props.token + '.json'), {
+    const path = '/bundles/' + props.token + '.json'
+    const base = import.meta.env.VITE_BUNDLE_BASE
+    const response = await fetch(base ? base + path : withBase(path), {
       cache: 'no-store',
       referrerPolicy: 'no-referrer',
       signal: controller.signal,

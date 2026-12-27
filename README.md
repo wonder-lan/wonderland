@@ -2,6 +2,23 @@
 
 个人课程、科研与随笔站，基于 VitePress 和 Vue。第三阶段加入 GitHub 登录、跨端讨论与点赞、站主访问统计。支持项目、目录、文件三级发布规则，可以单独控制标题可见性和口令阅读。
 
+## 怎样更新线上笔记
+
+[正式站](https://wonder-lan.github.io/) 使用根网址。平时在本机编辑 Markdown，预览无误后再发布。
+
+1. 进入 `~/wonderland`，运行 `./start.sh`。在 [本机预览](http://127.0.0.1:5173/) 查看效果，在 [发布设置](http://127.0.0.1:5180/) 调整公开、加密、隐藏或不发布规则。
+2. 在下表的目录里编辑原文件，或根据[新建笔记示例](#如何添加笔记)新增 Markdown。更新时保留原有 `id` 和路径，修改 `updated` 日期。图片放在同目录的 `assets/`。
+3. 保存后，另开一个终端执行 `cd ~/wonderland && ./publish.sh`。看到“已发布”后，打开正式站检查。这个命令会发布本机所有符合规则的笔记。尚未写完的文章请在文件头加 `draft: true`。
+
+| 内容 | 本机文件夹示例 |
+| --- | --- |
+| 课程笔记 | `content/courses/hci/`、`content/courses/databases/` |
+| 科研小结 | `content/research/papers/`、`content/research/experiments/` |
+| 个人随笔 | `content/essays/journal/` |
+| 私密原稿 | `private/` 下的同名分区和分组，默认不发布 |
+
+发布命令只更新正式站和 Worker。它不会自动提交你的源码、笔记原稿和本地设置。请备份原稿。不要把私密文件放进公开源码仓库，也不要在 GitHub 网页上直接编辑生成的 HTML。公开过的页面可能保留在 Git 历史里。
+
 ## 先用本机面板
 
 在仓库目录运行 `./start.sh`，然后打开 [站点](http://127.0.0.1:5173/) 或 [发布设置](http://127.0.0.1:5180/)。开发站顶部的设置图标也能打开面板。两项服务只监听本机。面板和写入接口不会打包到 GitHub Pages。
@@ -85,7 +102,7 @@ updated: '2026-12-27'
 | `.local/publish-report.json` | 本机生效规则、路径和链接清单，含私有标题，不应外发。 |
 | `docs/.vitepress/dist/` | 通过检查后的静态发布目录。只发布此目录的内容。 |
 
-请将原稿、密钥及链接种子备份到可信位置。`private/` 和 `.local/` 都在 .gitignore 中。跨机器构建支持环境变量 `WONDERLAND_KEYS`（JSON 对象）与 `WONDERLAND_ROUTE_SEED`（至少 32 个字符），前者同名项优先于本地配置。不要给这些变量加 VITE_ 前缀。GitHub Actions 的同名仓库 Secrets 已预留，未设置时不会获得你的本地文件。涉及 private/ 原稿时建议在本地构建后单独发布 dist，直接在远程运行工作流不包含本机私有稿件。无固定种子的全新构建机会产生新的分享地址。
+请将原稿、密钥及链接种子备份到可信位置。`private/` 和 `.local/` 都在 .gitignore 中。跨机器构建支持环境变量 `WONDERLAND_KEYS`（JSON 对象）与 `WONDERLAND_ROUTE_SEED`（至少 32 个字符），前者同名项优先于本地配置。不要给这些变量加 VITE_ 前缀。本机发布命令直接读取这些本地文件，不依赖 GitHub Actions Secrets。无固定种子的全新构建机会产生新的分享地址。
 
 ### 密文与浏览器行为
 
@@ -103,7 +120,9 @@ updated: '2026-12-27'
 | `./start.sh manage` | 单独打开设置面板，用于配置尚未建立的密钥 |
 | `./start.sh check` | 执行自动测试、静态构建、逐篇校验段落索引和分享包 |
 | `./start.sh preview` | 重新构建并在 4173 端口预览，避免沿用旧公开页面 |
-| `SITE_BASE=/wonderland/ ./start.sh check` | 模拟 GitHub Pages 项目子路径 |
+| `./publish.sh --check` | 按正式配置检查网页和 Worker，不上线 |
+| `./publish.sh` | 本机一键部署 Worker 和 GitHub Pages |
+| `./publish.sh --login` | 仅在登录过期或更换电脑时重新授权 |
 
 运行面板时不需要同时启动第二个 manage 进程。若手工配置写错，先根据终端反馈修正，再重新运行构建。构建失败后请勿发布此前的旧 dist。
 
@@ -162,13 +181,17 @@ updated: '2026-12-27'
 
 ## GitHub Pages 与共享服务
 
-前端仍由 GitHub Pages 托管，登录、评论、点赞和统计使用 Cloudflare Worker 与 D1。单独发布静态页面时，阅读和搜索可用，未连接的计数显示短横线。以下步骤只在准备上线时执行。
+- `wonder-lan/wonderland` 保存源码。此仓库的 Pages 工作流只负责将旧 `/wonderland/` 链接转到新网址，保留原路径、查询参数和段落锚点。
+- `wonder-lan/wonder-lan.github.io` 的 `main` 分支根目录供 GitHub Pages 直接发布。这个仓库只接收公开的生成页面和资源。源码、D1 数据、分享包和密钥不在这里。
+- `./publish.sh` 检查本机身份和权限，运行测试及构建，先部署 Worker，再推送网页并等待 GitHub Pages 确认。失败后修复提示的问题并重试同一命令。若在 Worker 部署后推送失败，重试前前后端可能短暂不同步。
+- 分享包从 Worker 的 `/api/bundles/` 接口提供。隐藏标题的链接拿到后仍能转发，保密内容请使用口令加密。D1 继续保存原有的点赞、评论和访问量。关闭公开后不会自动清除历史评论。
+- 本机部署工具为 GitHub CLI 和 Wrangler 4，放在 Git 忽略的 `.local/` 中。换电脑时请安装这两个工具、Node 24 和 Git，恢复 `worker/wrangler.toml`、私密原稿、口令和路由种子并登录。请勿将密钥填入公开文件。
 
-1. 在仓库根目录执行 `./start.sh check`，生成公开目录与段落索引。使用已登录的 Wrangler 创建数据库，如 `wrangler d1 create wonderland`。复制 `worker/wrangler.example.toml` 到 `worker/wrangler.toml`，填写数据库 ID、实际站主 ID，以及含项目路径和末尾斜杠的 SITE_URL，例如 `https://your-name.github.io/wonderland/`。
-2. 执行 `wrangler d1 execute wonderland --remote --file worker/schema.sql --config worker/wrangler.toml` 初始化表。该脚本保留旧版匿名投票表。执行 `wrangler deploy --config worker/wrangler.toml` 取得 Worker 根地址。
-3. 单独注册线上 GitHub OAuth App，主页为 SITE_URL，回调为 Worker 根地址追加 `/api/auth/callback`，如 `https://wonderland-api.example.workers.dev/api/auth/callback`。在本机的 wrangler.toml 填好 GITHUB_CLIENT_ID，重新部署。按 [Cloudflare Secrets 文档](https://developers.cloudflare.com/workers/configuration/secrets/) 运行 `wrangler secret put GITHUB_CLIENT_SECRET --config worker/wrangler.toml` 并在交互提示中输入密钥。
-4. 将 GitHub 仓库 Actions Variables 的 `VITE_API_BASE` 设为 Worker 根地址，不含 /api。Settings → Pages 选择 GitHub Actions，手动运行 Publish wonderland。流程只发布 `docs/.vitepress/dist/`。**每次更新正文、增删文章或收紧权限时，先用同一份内容和相同路由种子重新构建、部署 Worker，再发布页面**，以免旧接口仍能提供原公开讨论。只改为隐藏或加密不会自动清除已存入数据库的历史评论，请按需删除。
-5. 示例配置通过 Cloudflare 的 API_LIMIT 绑定对每个边缘节点上的同一来源 IP 每分钟限流约 240 次，预检请求除外。IP 不写入 D1。按需设置日志、数据库备份与清理策略。用访客确认单篇计数可读，用两个已登录浏览器验证点赞与回复，再用站主检查统计。未部署到云端时，可用 `npm test` 运行内存 SQLite 和模拟 GitHub 回调测试。测试不触及真实账号或生产数据库。
+### 服务配置
+
+正式 Worker 为 `wonderland-api`，绑定已有 D1 数据库 `wonderland`。恢复时使用 `worker/wrangler.example.toml` 中的兼容选项，填入实际的 D1 ID、GitHub 客户端 ID 和站主 ID。站点为 `https://wonder-lan.github.io/`，正式 OAuth 回调为 `https://wonderland-api.wonder-lan.workers.dev/api/auth/callback`。应用密钥存放于 Cloudflare 加密变量 `GITHUB_CLIENT_SECRET`，普通发布无需重新设置。新建独立实例时才需创建 D1 和 OAuth 应用，并使用 `worker/schema.sql` 初始化表。
+
+示例配置通过 Cloudflare 的 API_LIMIT 绑定对每个边缘节点上的同一来源 IP 每分钟限流约 240 次，预检请求除外。IP 不写入 D1。按需设置日志、数据库备份与清理策略。用访客确认单篇计数可读，用两个已登录浏览器验证点赞与回复，再用站主检查统计。未部署到云端时，可用 `npm test` 运行内存 SQLite 和模拟 GitHub 回调测试。测试不触及真实账号或生产数据库。
 
 ## 代码入口
 

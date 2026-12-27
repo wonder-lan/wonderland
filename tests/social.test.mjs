@@ -99,6 +99,25 @@ test('edge throttling skips preflight and rejects excess requests before writing
   assert.equal((await call(200, 'articles/note', null, 'GET', null, headers)).views, 0)
   assert.deepEqual(keys, ['wonderland:192.0.2.8', 'wonderland:192.0.2.8'])
 })
+test('only exact shared packet URLs reach Worker assets and responses are not cached', async (t) => {
+  const { env, request } = fixture(t)
+  const file = 'f'.repeat(40) + '.json'
+  const paths = []
+  env.BUNDLES = {
+    async fetch(req) {
+      paths.push(new URL(req.url).pathname)
+      return Response.json({ mode: 'encrypted' })
+    },
+  }
+  const res = await request('bundles/' + file)
+  assert.equal(res.status, 200)
+  assert.deepEqual(await res.json(), { mode: 'encrypted' })
+  assert.equal(res.headers.get('Access-Control-Allow-Origin'), origin)
+  assert.match(res.headers.get('Cache-Control'), /no-store/)
+  assert.equal((await request('bundles/')).status, 404)
+  assert.equal((await request('bundles/index.json')).status, 404)
+  assert.deepEqual(paths, ['/' + file])
+})
 test('browser-bound OAuth, separate sessions, logout and expiry', async (t) => {
   const { call, request, login, env, set } = fixture(t)
   const a = await login(1),

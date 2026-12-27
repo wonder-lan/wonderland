@@ -1,4 +1,4 @@
-name: Publish wonderland
+name: Forward legacy wonderland links
 on:
   workflow_dispatch:
 permissions:
@@ -15,22 +15,22 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v6
+      - uses: actions/configure-pages@v5
+      - name: Preserve previous URLs, including note anchors and share parameters
+        run: |
+          mkdir -p redirects
+          cp scripts/redirect.html redirects/index.html
+          cp scripts/redirect.html redirects/404.html
+          for section in courses research essays read; do
+            mkdir -p "redirects/$section"
+            cp scripts/redirect.html "redirects/$section/index.html"
+          done
+          while read -r page; do
+            install -D -m 644 scripts/redirect.html "redirects/$page"
+          done < scripts/legacy-pages.txt
+      - uses: actions/upload-pages-artifact@v4
         with:
-          node-version: 24
-          cache: npm
-      - run: npm ci
-      - id: pages
-        uses: actions/configure-pages@v5
-      - run: npm run check
-        env:
-          WONDERLAND_KEYS: ${{ secrets.WONDERLAND_KEYS }}
-          WONDERLAND_ROUTE_SEED: ${{ secrets.WONDERLAND_ROUTE_SEED }}
-          SITE_BASE: ${{ steps.pages.outputs.base_path }}/
-          VITE_API_BASE: ${{ vars.VITE_API_BASE }}
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: docs/.vitepress/dist
+          path: redirects
       - uses: actions/deploy-pages@v4
         id: deployment

@@ -1,0 +1,12 @@
+courses/algorithms/traversal.html
+courses/databases/relations.html
+courses/hci/intro.html
+courses/hci/models.html
+courses/hci/review.html
+courses/networks/transport.html
+courses/software/requirements.html
+courses/systems/processes.html
+research/experiments/pilot.html
+research/papers/index-notes.html
+research/papers/reading.html
+research/tools/template.html
