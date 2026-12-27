@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
-import { collect } from '../scripts/content.mjs'
+import { collect, plan } from '../scripts/content.mjs'
 import { matches } from '../docs/.vitepress/theme/search.js'
 
 const data = collect()
@@ -112,4 +112,42 @@ test('empty public sections are opt-in and respect project visibility', (t) => {
     assert.deepEqual(collect(root).categories, [])
     assert.ok(!fs.existsSync(page))
   }
+})
+
+test('publish a companion PDF only while its Markdown is public and listed', (t) => {
+  const { root, folder, add } = fixture(t)
+  fs.writeFileSync(folder + '/assets/note.pdf', '%PDF-1.7')
+  function save(access, listed) {
+    add('one', 'test', access, listed)
+    const p = folder + '/one.md'
+    fs.writeFileSync(p, fs.readFileSync(p, 'utf8').replace('title:', 'pdf: note.pdf\ntitle:'))
+    return collect(root)
+  }
+  const pdf = '/courses/sample/assets/note.pdf'
+  const file = root + '/docs/pages/public' + pdf
+  const { categories } = save('public', true)
+  assert.equal(categories[0].groups[0].notes[0].pdf, pdf)
+  assert(fs.existsSync(file))
+  save('public', false)
+  assert(!fs.existsSync(file))
+  save('omit', false)
+  assert(!fs.existsSync(file))
+})
+
+test('course notation, formulae and image dimensions survive rendering', (t) => {
+  const { root, folder, add } = fixture(t)
+  fs.writeFileSync(folder + '/assets/p.png', 'one')
+  add(
+    'notation',
+    '集合 = { 部件，连接件，配置 }\n\n$x^2$\n\n![示例](./assets/p.png "=340x180")',
+    'public',
+    false,
+  )
+  const { files } = plan(root)
+  const body = [...files.entries()].find(([f]) => f.includes('/bundles/'))[1]
+  const { payload } = JSON.parse(body)
+  assert.match(payload.html, /集合 = \{ 部件，连接件，配置 \}/)
+  assert.match(payload.html, /class="katex"/)
+  assert.match(payload.html, /width="340" height="180" loading="lazy"/)
+  assert(!payload.html.includes('title="='))
 })

@@ -32,6 +32,9 @@ track(() =>
       ? '@' + fm.value.section
       : null,
 )
+// Server rendering has no access to the browser's color preference.
+const mounted = ref(false)
+const night = computed(() => mounted.value && isDark.value)
 const token = ref('')
 const editor = __WONDERLAND_EDITOR__
 function updateToken() {
@@ -40,6 +43,7 @@ function updateToken() {
   token.value = value
 }
 onMounted(() => {
+  mounted.value = true
   updateToken()
   router.onAfterRouteChange = updateToken
 })
@@ -192,10 +196,10 @@ onUnmounted(() => window.removeEventListener('keydown', key))
         <button
           class="icon"
           aria-label="切换明暗模式"
-          :data-tip="isDark ? '切换到浅色模式' : '切换到深色模式'"
+          :data-tip="night ? '切换到浅色模式' : '切换到深色模式'"
           @click="isDark = !isDark"
         >
-          <Sun v-if="isDark" /><Moon v-else />
+          <Sun v-if="night" /><Moon v-else />
         </button>
         <a
           v-if="editor"

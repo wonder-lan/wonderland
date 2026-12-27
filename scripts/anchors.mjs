@@ -1,7 +1,39 @@
 import { createHash } from 'node:crypto'
+import texmath from 'markdown-it-texmath'
+import katex from 'katex'
 
 // This rule runs on the same token sequence for both the index and the rendered pages.
 export function anchors(md) {
+  md.use(texmath, { engine: katex, delimiters: 'dollars' })
+  // Render standard elements so Vue leaves math and its accessible MathML intact.
+  for (const rule of ['math_inline', 'math_inline_double', 'math_block', 'math_block_eqno']) {
+    md.renderer.rules[rule] = (tokens, i) => {
+      const formula = tokens[i]
+      const displayMode = rule !== 'math_inline'
+      const html = katex.renderToString(formula.content, {
+        displayMode,
+        trust: false,
+        strict: false,
+        throwOnError: false,
+      })
+      const number = rule === 'math_block_eqno' ? '(' + md.utils.escapeHtml(formula.info) + ')' : ''
+      return '<span v-pre>' + html + number + '</span>'
+    }
+  }
+  // Preserve intrinsic sizes on lazy-loaded scans, including on deep links.
+  const image = md.renderer.rules.image
+  md.renderer.rules.image = (tokens, index, ...rest) => {
+    const token = tokens[index]
+    const dimensions = token.attrGet('title')?.match(/^=(\d+)x(\d+)$/)
+    if (dimensions) {
+      token.attrSet('width', dimensions[1])
+      token.attrSet('height', dimensions[2])
+      token.attrs.splice(token.attrIndex('title'), 1)
+    }
+    token.attrSet('loading', 'lazy')
+    token.attrSet('decoding', 'async')
+    return image(tokens, index, ...rest)
+  }
   md.core.ruler.after('inline', 'wonderland-anchors', ({ tokens, env }) => {
     const seen = new Map()
     for (let i = 1; i < tokens.length; i++) {

@@ -11,6 +11,7 @@ import {
   Reply,
   CalendarDays,
   Clock3,
+  FileDown,
   Globe,
   LockKeyhole,
   Link2,
@@ -498,6 +499,14 @@ onUnmounted(() => {
           ><span v-if="note.locked"><LockKeyhole />已解锁</span
           ><span v-else-if="note.unlisted"><Link2 />仅链接可见</span
           ><span v-else><Globe />公开</span>
+          <a
+            v-if="note.pdf"
+            class="source-pdf"
+            :href="withBase(note.pdf)"
+            target="_blank"
+            rel="noopener noreferrer"
+            ><FileDown />查看 PDF</a
+          >
           <button v-if="note.locked" @click="$emit('relock')" class="relock">
             <LockKeyhole />重新上锁
           </button>

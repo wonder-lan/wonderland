@@ -14,7 +14,10 @@ export default defineConfig({
   appearance: true,
   scrollOffset: 106,
   markdown: {
+    // Braces and generic types in course notes are literal text.
+    attrs: { disable: true },
     config(md) {
+      md.set({ html: false })
       md.use(anchors)
     },
     anchor: { permalink: false },

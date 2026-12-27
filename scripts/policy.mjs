@@ -19,7 +19,7 @@ export function rule(data, filename, document = false) {
     if (scopes.includes(field)) own[field] = data[field]
     else if (
       !document ||
-      !['id', 'title', 'updated', 'draft', 'description', 'tags', 'author'].includes(field)
+      !['id', 'title', 'updated', 'draft', 'description', 'tags', 'author', 'pdf'].includes(field)
     )
       fail('不支持的配置字段 ' + field)
   }

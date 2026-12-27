@@ -34,7 +34,7 @@ wrangler whoami --json >/dev/null || { echo '请用 ./publish.sh --login 重新�
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 # Clone without checking out old pages so removed notes disappear in this release.
-git_auth() { git -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
+git_auth() { git -c http.version=HTTP/1.1 -c http.postBuffer=335544320 -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
 git_auth clone --quiet --no-checkout --depth=1 "https://github.com/$repo.git" "$stage"
 dist=docs/.vitepress/dist
 test -s "$dist/index.html"
@@ -43,7 +43,9 @@ if git -C "$stage" rev-parse --verify HEAD >/dev/null 2>&1; then
   git -C "$stage" read-tree HEAD
 fi
 for file in "$dist"/*; do
-  [[ "$file" == "$dist/bundles" ]] || cp -R "$file" "$stage/"
+  [[ "$file" == "$dist/bundles" ]] && continue
+  # Stage immutable build output without duplicating the course images and PDFs.
+  cp -a -l "$file" "$stage/" 2>/dev/null || cp -R "$file" "$stage/"
 done
 touch "$stage/.nojekyll"
 git -C "$stage" add --all

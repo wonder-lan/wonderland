@@ -1650,3 +1650,47 @@ textarea {
     display: none;
   }
 }
+
+.meta {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+.source-pdf {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--brand);
+  font-weight: 550;
+}
+.source-pdf:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+article .katex-display,
+article eqn,
+article section.eqno {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+article .katex {
+  font-size: 1.04em;
+  letter-spacing: normal;
+}
+article ol {
+  padding-inline-start: 1.6em;
+}
+article :is(h4, h5, h6) {
+  color: var(--ink);
+  margin-block: 21px 9px;
+}
+article img[width] {
+  border-radius: 5px;
+}
+article pre {
+  white-space: pre;
+}
+article :is(ul, ol) :is(ul, ol) {
+  margin: 4px 0;
+}

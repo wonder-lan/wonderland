@@ -15,6 +15,14 @@ import {
   Network,
   Wrench,
   Globe,
+  Cpu,
+  Braces,
+  CodeXml,
+  Workflow,
+  Layers,
+  Smartphone,
+  Boxes,
+  ListChecks,
   Feather,
   Files,
   LockKeyhole,
@@ -33,6 +41,14 @@ const icons = {
   Network,
   Wrench,
   Globe,
+  Cpu,
+  Braces,
+  CodeXml,
+  Workflow,
+  Layers,
+  Smartphone,
+  Boxes,
+  ListChecks,
   Feather,
 }
 const sections = {
@@ -62,6 +78,7 @@ function updateSection() {
     frame = null
     const groups = Array.from(list.value.children)
     // Use the same offset as deep links, with a little tolerance for pixel rounding.
+    if (!groups.length) return
     const start = parseFloat(getComputedStyle(groups[0]).scrollMarginTop) + 12
     // Near the bottom several anchors may share one scroll position.
     const target = groups.find((g) => '#' + g.id === location.hash)

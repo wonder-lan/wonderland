@@ -461,3 +461,148 @@ body:has(.share-page) .reader-menu {
     gap: 3px;
   }
 }
+
+/* The sky and the meadow share a moving band of light. The painting stays still. */
+.lake-light {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: -1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 {
+    animation: title-bob 7.6s ease-in-out infinite;
+  }
+  .hero h1 img {
+    animation: glint 4.8s ease-in-out -1.2s infinite;
+  }
+  .lake-light::before,
+  .lake-light::after {
+    content: '';
+    position: absolute;
+    inset: -4% -25%;
+  }
+  .lake-light::before {
+    background:
+      radial-gradient(ellipse 28% 18% at 37% 37%, #06293838, transparent),
+      radial-gradient(ellipse 31% 16% at 68% 86%, #14363441, transparent);
+    animation: cloud-shadow 24s ease-in-out -8s infinite alternate;
+  }
+  .lake-light::after {
+    background:
+      radial-gradient(ellipse 20% 17% at 66% 78%, #ffedac45, transparent),
+      linear-gradient(
+        116deg,
+        transparent 31%,
+        #fffadd15 37%,
+        #fff2bc33 40%,
+        #fff6d40e 45%,
+        transparent 49%
+      );
+    mix-blend-mode: screen;
+    animation: sunlight 18s ease-in-out -4s infinite alternate;
+  }
+  .ripples {
+    position: absolute;
+    left: 5%;
+    top: 63%;
+    width: 35%;
+    height: 15%;
+    color: #fffada;
+    transform: rotate(-1deg);
+  }
+  .ripples i {
+    position: absolute;
+    height: 1.5px;
+    border-radius: 50%;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      currentColor,
+      transparent 62%,
+      currentColor 78%,
+      transparent
+    );
+    animation: shimmer ease-in-out infinite;
+  }
+  .dark .lake-light::before {
+    opacity: 0.45;
+  }
+  .dark .lake-light::after {
+    background: radial-gradient(ellipse 21% 42% at 65% 25%, #95daff2e, transparent);
+  }
+  .dark .ripples {
+    color: #c4e7fa;
+    opacity: 0.66;
+  }
+  @container (max-aspect-ratio: 1/1) {
+    .ripples {
+      left: 3%;
+      width: 36%;
+      top: 69%;
+      height: 10%;
+    }
+  }
+}
+@keyframes title-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(clamp(-10px, -0.058em, -4px));
+  }
+}
+@keyframes glint {
+  0%,
+  100% {
+    transform: rotate(7deg) scale(1);
+    opacity: 0.97;
+  }
+  48% {
+    transform: rotate(-2deg) scale(0.89);
+    opacity: 0.7;
+  }
+  70% {
+    transform: rotate(10deg) scale(1.07);
+    opacity: 1;
+  }
+}
+@keyframes cloud-shadow {
+  from {
+    transform: translate3d(-13%, 0, 0);
+  }
+  to {
+    transform: translate3d(12%, -3%, 0);
+  }
+}
+@keyframes sunlight {
+  from {
+    transform: translate3d(-14%, 0, 0);
+    opacity: 0.4;
+  }
+  58% {
+    opacity: 0.95;
+  }
+  to {
+    transform: translate3d(15%, 3%, 0);
+    opacity: 0.55;
+  }
+}
+@keyframes shimmer {
+  0%,
+  55%,
+  100% {
+    opacity: 0;
+    transform: scaleX(0.4);
+  }
+  23% {
+    opacity: 0.8;
+    transform: translateX(13%) scaleX(1.12);
+  }
+  38% {
+    opacity: 0.25;
+    transform: translateX(22%) scaleX(0.78);
+  }
+}

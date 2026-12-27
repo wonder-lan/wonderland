@@ -12,3 +12,7 @@ private/
 worker/wrangler.toml
 .wrangler/
 .dev.vars*
+
+# Publish rendered notes only. Keep local course sources out of the code repository.
+/content/courses/**/*.md
+/content/courses/**/assets/

@@ -121,6 +121,22 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
       for (const [rel, { bytes }] of images)
         files.set(path.join(pages, section, group, ...parts, rel), bytes)
       note = { ...info, id: meta.id, url: url + '.html' }
+      // A PDF is an optional companion for public, listed notes only.
+      if (meta.pdf !== undefined) {
+        if (typeof meta.pdf !== 'string' || !/^[a-z0-9-]+\.pdf$/.test(meta.pdf))
+          throw Error('PDF 文件名请使用小写字母、数字和连字符 · ' + ref.name)
+        const src = path.join(doc.folder, 'assets', meta.pdf)
+        if (
+          !fs.existsSync(src) ||
+          !fs.lstatSync(src).isFile() ||
+          fs.realpathSync(src) !== path.resolve(src)
+        )
+          throw Error('找不到同目录 assets 下的 PDF · ' + ref.name)
+        const bytes = fs.readFileSync(src)
+        if (bytes.subarray(0, 5).toString() !== '%PDF-') throw Error('无效 PDF · ' + ref.name)
+        note.pdf = '/' + [section, group, ...parts, 'assets', meta.pdf].join('/')
+        files.set(path.join(pages, 'public', note.pdf), bytes)
+      }
       ref.url = note.url
       index.push({ id: meta.id, blocks })
       files.set(path.join(pages, url + '.md'), page({ title: meta.title, noteId: meta.id }, body))

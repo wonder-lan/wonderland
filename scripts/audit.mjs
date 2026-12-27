@@ -16,6 +16,8 @@ const expected = new Set([
   ...catalog.map((c) => c.id + '/index.html'),
 ])
 const publicNotes = notes.filter((note) => !note.locked)
+const pdfs = new Set(publicNotes.flatMap((note) => (note.pdf ? [note.pdf.slice(1)] : [])))
+for (const pdf of pdfs) assert(fs.existsSync(path.join(dist, pdf)), '缺少配套 PDF ' + pdf)
 const search = read('search')
 assert.deepEqual(
   new Set(search.map((row) => row.id)),
@@ -47,6 +49,7 @@ for (const row of report.filter((s) => s.url?.startsWith('/read/'))) {
 }
 for (const file of fs.readdirSync(dist, { recursive: true })) {
   const name = file.split(path.sep).join('/')
+  if (/\.pdf$/i.test(name)) assert(pdfs.has(name), '发布目录中出现额外 PDF ' + name)
   if (name.endsWith('.html')) assert(expected.has(name), '发布目录存在意外页面 ' + name)
   if (name.startsWith('bundles/')) assert(packets.has(name), '存在旧分享包')
   if (

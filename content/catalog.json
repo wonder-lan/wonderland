@@ -4,42 +4,103 @@
     "name": "课程笔记",
     "groups": [
       {
-        "id": "hci",
-        "name": "人机交互系统",
-        "icon": "MousePointer2",
-        "color": "purple"
-      },
-      {
-        "id": "algorithms",
-        "name": "数据结构与算法",
-        "icon": "Network",
-        "color": "orange"
+        "id": "coa",
+        "name": "计算机组成原理",
+        "icon": "Cpu",
+        "color": "blue"
       },
       {
         "id": "networks",
         "name": "计算机网络",
         "icon": "Globe",
-        "color": "blue"
+        "color": "green"
+      },
+      {
+        "id": "algorithms",
+        "name": "算法与数据结构",
+        "icon": "Network",
+        "color": "yellow"
       },
       {
         "id": "systems",
         "name": "操作系统",
         "icon": "Terminal",
+        "color": "blue"
+      },
+      {
+        "id": "compilers",
+        "name": "编译原理",
+        "icon": "Braces",
         "color": "green"
       },
       {
-        "id": "databases",
-        "name": "数据库系统",
-        "icon": "Database",
+        "id": "software",
+        "name": "软件工程与计算 II",
+        "icon": "Blocks",
         "color": "yellow"
       },
       {
-        "id": "software",
-        "name": "软件工程基础",
-        "icon": "Blocks",
-        "color": "pink"
+        "id": "databases",
+        "name": "数据库基础",
+        "icon": "Database",
+        "color": "blue"
+      },
+      {
+        "id": "cpp",
+        "name": "C++",
+        "icon": "CodeXml",
+        "color": "green"
+      },
+      {
+        "id": "devops",
+        "name": "DevOps",
+        "icon": "Workflow",
+        "color": "yellow"
+      },
+      {
+        "id": "soa",
+        "name": "面向服务的软件工程",
+        "icon": "Layers",
+        "color": "blue"
+      },
+      {
+        "id": "hci",
+        "name": "人机交互",
+        "icon": "MousePointer2",
+        "color": "green"
+      },
+      {
+        "id": "testing",
+        "name": "软件测试",
+        "icon": "FlaskConical",
+        "color": "yellow"
+      },
+      {
+        "id": "mobile",
+        "name": "移动互联网",
+        "icon": "Smartphone",
+        "color": "blue"
+      },
+      {
+        "id": "design",
+        "name": "软件系统设计",
+        "icon": "Boxes",
+        "color": "green"
+      },
+      {
+        "id": "quality",
+        "name": "软件质量管理",
+        "icon": "ListChecks",
+        "color": "yellow"
+      },
+      {
+        "id": "requirements",
+        "name": "需求分析与商业模式设计",
+        "icon": "BookOpenText",
+        "color": "blue"
       }
-    ]
+    ],
+    "showWhenEmpty": true
   },
   {
     "id": "research",
@@ -63,7 +124,8 @@
         "icon": "Wrench",
         "color": "blue"
       }
-    ]
+    ],
+    "showWhenEmpty": true
   },
   {
     "id": "essays",

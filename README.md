@@ -17,6 +17,8 @@
 | 个人随笔 | `content/essays/journal/` |
 | 私密原稿 | `private/` 下的同名分区和分组，默认不发布 |
 
+课程的 Markdown 和同级 assets 仅在本机维护，默认不加入公开源码仓库。换电脑前请备份整个 content 目录。只克隆源码会得到空的课程目录。
+
 发布命令只更新正式站和 Worker。它不会自动提交你的源码、笔记原稿和本地设置。请备份原稿。不要把私密文件放进公开源码仓库，也不要在 GitHub 网页上直接编辑生成的 HTML。公开过的页面可能保留在 Git 历史里。
 
 ## 先用本机面板
@@ -29,7 +31,7 @@
 4. 点“预览变更”，检查受影响的文章，再点“保存到本机”。扩大可见范围需要明确确认。操作写入 YAML / Markdown 文件，仅更新本地预览。**不会自动提交 Git，也不会自动上线。**
 5. 切到“文件”选择具体的笔记，点击“查看”或“复制链接”。面板提供的是本机链接，外部读者不能使用 127.0.0.1。上线后将 `/read/?n=…` 追加到实际站点根地址，并通过其他渠道传递口令。
 
-想试一遍图文加密，可选择“课程笔记 → 人机交互系统”中的《人机交互复习重点》。当前示例均为公开资料，未设置共用口令。
+需要加密的笔记请放进 `private/`，再在面板中设置口令。
 
 | 生效策略 | 资料树 | 搜索与最近更新 | 知道链接后 |
 | --- | --- | --- | --- |
@@ -60,7 +62,7 @@ private/
 
 ### 直接编辑规则
 
-也可以手工配置。全站的 `content/_project.yml` 当前设置公开，迁移前的 12 篇示例已改为继承。项目级文件放在 `content/courses/_project.yml`、`content/research/_project.yml` 或 `content/essays/_project.yml`。分组及任意子目录使用 `_policy.yml`。文章级字段写在 Markdown 文件头。逐字段从外到内继承。没有任何 access 时默认不发布，listed 默认 true。
+也可以手工配置。全站的 `content/_project.yml` 当前设置公开，各课程按目录继承。项目级文件放在 `content/courses/_project.yml`、`content/research/_project.yml` 或 `content/essays/_project.yml`。分组及任意子目录使用 `_policy.yml`。文章级字段写在 Markdown 文件头。逐字段从外到内继承。没有任何 access 时默认不发布，listed 默认 true。
 
 ~~~yaml
 # private/research/_project.yml
@@ -151,6 +153,7 @@ updated: '2026-12-27'
 ~~~
 
 - 保持文章 id 唯一且稳定，移动文章时不要更改 id。改文件名会更换链接。每个分组按 updated 从新到旧排序。
+- 已导入的课程保留原有分篇。PDF 中的内容已提取到 Markdown，公式或排版复杂的部分可以通过“查看 PDF”核对。要为公开文章附 PDF，在文件头写 `pdf: notes.pdf` 并将其放进同级 `assets/`。隐藏、不发布和加密时不会发布该 PDF。
 - 图片放在同级 `./assets/`。支持 PNG、JPEG、WebP、GIF、AVIF 和可信的 SVG。
 - `docs/pages/` 与 `docs/.vitepress/theme/generated/` 由脚本维护，每次构建都会重新整理，请直接编辑 `content/`。
 
@@ -181,7 +184,7 @@ updated: '2026-12-27'
 
 ## GitHub Pages 与共享服务
 
-- `wonder-lan/wonderland` 保存源码。此仓库的 Pages 工作流只负责将旧 `/wonderland/` 链接转到新网址，保留原路径、查询参数和段落锚点。
+- `wonder-lan/wonderland` 保存源码。此仓库没有启用 Pages，正式站只使用根网址。
 - `wonder-lan/wonder-lan.github.io` 的 `main` 分支根目录供 GitHub Pages 直接发布。这个仓库只接收公开的生成页面和资源。源码、D1 数据、分享包和密钥不在这里。
 - `./publish.sh` 检查本机身份和权限，运行测试及构建，先部署 Worker，再推送网页并等待 GitHub Pages 确认。失败后修复提示的问题并重试同一命令。若在 Worker 部署后推送失败，重试前前后端可能短暂不同步。
 - 分享包从 Worker 的 `/api/bundles/` 接口提供。隐藏标题的链接拿到后仍能转发，保密内容请使用口令加密。D1 继续保存原有的点赞、评论和访问量。关闭公开后不会自动清除历史评论。
@@ -202,5 +205,5 @@ updated: '2026-12-27'
 - `scripts/content.mjs` 过滤公开原稿并生成导航和索引，`scripts/anchors.mjs` 给 Markdown 段落和标题分配标识，`scripts/audit.mjs` 核对生成的 HTML。
 - `tests/site.test.mjs` 覆盖发布规则、图片引用、重复段落和检索。
 - `worker/api.mjs` 与 `worker/auth.mjs` 为本机与云端共用的接口，`scripts/social.mjs` 适配本机 SQLite。`tests/social.test.mjs` 检查跨端一致性、登录生命周期、权限与跨年统计。
-- 首页以站主提供的湖岸飞鸟照为原景，以纸质封面为画风参考，用 AI 重绘了低饱和蓝绿色横版和竖版插画。根据封面比例切换构图，深色模式叠加夜色、星点和月牙。首页全屏显示插画、标题和分区入口，工具按钮悬浮在右上角。原照片不发布。B612 图标和首页 WebP 背景保存在 `docs/.vitepress/theme/art/`。主要色板在 `style.css`，首页和阅读背景在 `landscape.css`，分区颜色和响应式排版在 `sections.css`。
+- 首页以站主提供的湖岸飞鸟照为原景，以纸质封面为画风参考，用 AI 重绘了低饱和蓝绿色横版和竖版插画。根据封面比例切换构图，深色模式叠加夜色、星点和月牙。首页全屏显示插画、标题和分区入口，工具按钮悬浮在右上角。标题轻微浮动，云影与湖面反光缓慢变化，开启系统的“减少动态效果”后保持静止。原照片不发布。B612 图标和首页 WebP 背景保存在 `docs/.vitepress/theme/art/`。主要色板在 `style.css`，首页和阅读背景在 `landscape.css`，分区颜色和响应式排版在 `sections.css`。
 - 分区中文标题使用 Noto Serif CJK SC SemiBold 的 11 字子集（`art/section-headings.woff`），其他中文回退到系统字体。英文站名和目录序号采用 Instrument Serif（授权见 `art/Instrument-Serif-LICENSE.txt`），辅助字体为 Bricolage Grotesque，功能图标使用 Lucide。字体均由站点本地提供，其他许可见 THIRD-PARTY-NOTICES.txt。
