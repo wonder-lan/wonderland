@@ -78,6 +78,7 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
     ids = new Set(),
     index = [],
     files = new Map(),
+    sources = new Map(),
     categories = [],
     routes = new Set()
   const pages = path.join(root, 'docs/pages')
@@ -118,8 +119,12 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
       const url = '/' + [section, group, ...parts, stem].map(checked).join('/')
       if (routes.has(url)) throw Error('重复的文章路径 ' + url)
       routes.add(url)
-      for (const [rel, { bytes }] of images)
+      // Only visible, public Markdown and assets actually used by this build.
+      sources.set(ref.name, Buffer.from(doc.original))
+      for (const [rel, { bytes }] of images) {
+        sources.set(path.relative(root, path.join(doc.folder, rel)), bytes)
         files.set(path.join(pages, section, group, ...parts, rel), bytes)
+      }
       note = { ...info, id: meta.id, url: url + '.html' }
       // A PDF is an optional companion for public, listed notes only.
       if (meta.pdf !== undefined) {
@@ -134,6 +139,7 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
           throw Error('找不到同目录 assets 下的 PDF · ' + ref.name)
         const bytes = fs.readFileSync(src)
         if (bytes.subarray(0, 5).toString() !== '%PDF-') throw Error('无效 PDF · ' + ref.name)
+        sources.set(path.relative(root, src), bytes)
         note.pdf = '/' + [section, group, ...parts, 'assets', meta.pdf].join('/')
         files.set(path.join(pages, 'public', note.pdf), bytes)
       }
@@ -173,13 +179,14 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
       ],
     }),
   )
-  return { files, categories, index, scopes, ids }
+  return { files, categories, index, scopes, ids, sources }
 }
 
-export function collect(root = process.cwd()) {
+export function collect(root = process.cwd(), snapshot) {
   const pages = path.join(root, 'docs/pages')
   const generated = path.join(root, 'docs/.vitepress/theme/generated')
-  const { files, categories, index, scopes, ids } = plan(root)
+  const { files, categories, index, scopes, ids, sources } = plan(root)
+  snapshot?.(sources)
   if (fs.existsSync(pages))
     for (const name of fs.readdirSync(pages, { recursive: true })) {
       const file = path.join(pages, name)

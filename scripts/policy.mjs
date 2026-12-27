@@ -173,6 +173,7 @@ export function scan(root, override) {
             group: group.id,
             parts,
             stem: item.name.slice(0, -3),
+            original: text,
             body: fields[2],
           })
         }

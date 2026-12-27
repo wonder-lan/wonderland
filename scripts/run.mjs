@@ -1,7 +1,8 @@
+import { exportNotes } from './archive.mjs'
 import { collect } from './content.mjs'
 import { createServer, build } from 'vitepress'
 import { preview } from 'vite'
-import { watch, mkdirSync } from 'node:fs'
+import { watch, mkdirSync, readFileSync, existsSync } from 'node:fs'
 import { localApi } from './social.mjs'
 import { manage } from './manage/server.mjs'
 
@@ -15,7 +16,8 @@ const options = {
 }
 const site = 'http://127.0.0.1:' + options.port + base.slice(0, -1)
 if (mode === 'build') {
-  collect()
+  const snapshot = process.env.WONDERLAND_SNAPSHOT
+  collect(process.cwd(), snapshot ? (sources) => exportNotes(snapshot, sources) : undefined)
   await build(dir)
 } else if (mode === 'manage') {
   manage({ site })
@@ -26,11 +28,24 @@ if (mode === 'build') {
   await server.listen()
   server.printUrls()
   manage({ site })
+  // A publish from another terminal can evict all public originals.
+  // Close this loopback preview before its watcher regenerates an empty site.
+  function stopIfArchived() {
+    const file = '.local/notes-state.json'
+    if (existsSync(file) && JSON.parse(readFileSync(file, 'utf8')).cold) {
+      console.log('发布后已清理本机副本，预览已停止。下次请运行 ./start.sh。')
+      process.exit(0)
+    }
+  }
+  watch('.local', (_, name) => {
+    if (name === 'notes-state.json') stopIfArchived()
+  })
   let pending
   function reload() {
     clearTimeout(pending)
     pending = setTimeout(() => {
       try {
+        stopIfArchived()
         collect()
         server.ws.send({ type: 'full-reload' })
       } catch (error) {

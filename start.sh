@@ -13,4 +13,8 @@ if ! supports_node; then
   exit 1
 fi
 if [[ ! -d node_modules ]]; then npm ci; fi
+if [[ -f .local/notes-state.json ]]; then
+  state=$(node scripts/archive.mjs status)
+  if [[ "$state" == cold ]]; then ./publish.sh --restore; fi
+fi
 npm run "${1:-dev}"
