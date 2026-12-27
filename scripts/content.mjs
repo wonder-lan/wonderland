@@ -1,0 +1,177 @@
+import fs from 'node:fs'
+import path from 'node:path'
+import { createHash } from 'node:crypto'
+import MarkdownIt from 'markdown-it'
+import { anchors } from './anchors.mjs'
+import { checked, scan } from './policy.mjs'
+import { encrypt, loadKeys, localWrite, routeSeed, tokenFor } from './envelope.mjs'
+
+const md = new MarkdownIt({ html: false }).use(anchors)
+const types = {
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  gif: 'image/gif',
+  webp: 'image/webp',
+  avif: 'image/avif',
+  svg: 'image/svg+xml',
+}
+const write = (file, body) => {
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  if (!fs.existsSync(file) || !fs.readFileSync(file).equals(Buffer.from(body)))
+    fs.writeFileSync(file, body)
+}
+function page(fields, body = '') {
+  return '---\n' + JSON.stringify(fields) + '\n---\n' + body
+}
+
+function parseDoc(doc, claims) {
+  const { folder, body, ref } = doc
+  const sealed = ref.policy.access === 'encrypted'
+  const regular = !sealed && ref.policy.listed
+  const blocks = [],
+    images = new Map()
+  if (
+    /<!--\s*@include:|^\s*<<<|<\/?(?:script|iframe|img|style|object|embed|video|audio|source)\b/im.test(
+      body,
+    )
+  )
+    throw Error('请使用自包含的 Markdown 和同级 assets 图片 ' + ref.name)
+  const tokens = md.parse(body, { wonderlandIndex: blocks })
+  for (const t of tokens.flatMap((t) => t.children || [])) {
+    if (regular && t.type === 'link_open' && /\/read\/?\?n=|\/bundles\//.test(t.attrGet('href')))
+      throw Error(ref.name + ' · 请勿在公开页面嵌入非公开分享链接')
+    if (t.type !== 'image') continue
+    const rel = decodeURIComponent(t.attrGet('src'))
+    if (!/^\.\/assets\/[^/\\?#]+\.(?:png|jpe?g|gif|svg|webp|avif)$/i.test(rel))
+      throw Error('图片应在同级 ./assets/ 中 ' + ref.name)
+    const image = path.join(folder, rel)
+    if (
+      !fs.existsSync(image) ||
+      !fs.lstatSync(image).isFile() ||
+      !fs.lstatSync(path.join(folder, 'assets')).isDirectory() ||
+      fs.realpathSync(image) !== path.resolve(image)
+    )
+      throw Error('缺失图片或不是同级普通文件 ' + ref.name)
+    if (!images.has(rel)) {
+      const bytes = fs.readFileSync(image)
+      const hash = createHash('sha256').update(bytes).digest('hex')
+      const old = claims.get(hash)
+      if (old && old.sealed !== sealed)
+        throw Error('加密文章与明文文章不能共用相同图片 · ' + ref.name + ' 与 ' + old.name)
+      claims.set(hash, { sealed, name: ref.name })
+      const mime = types[path.extname(image).slice(1).toLowerCase()]
+      images.set(rel, { index: images.size, bytes, mime })
+    }
+    if (!regular) {
+      // Leave no local path in the rendered document. The reader assigns Blob URLs in memory.
+      t.attrSet('src', 'about:blank')
+      t.attrSet('data-picture', String(images.get(rel).index))
+    }
+  }
+  return { blocks, images, render: () => md.renderer.render(tokens, md.options, {}) }
+}
+
+export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
+  const { catalog, scopes, docs } = scan(root, override)
+  const claims = new Map(),
+    ids = new Set(),
+    index = [],
+    files = new Map(),
+    categories = [],
+    routes = new Set()
+  const pages = path.join(root, 'docs/pages')
+  const byGroup = new Map()
+  let seed
+  for (const doc of docs) {
+    const { ref, meta, body, section, group, stem, parts } = doc
+    const { access, listed, keyRef } = ref.policy
+    const encrypted = access === 'encrypted'
+    const { blocks, images, render } = parseDoc(doc, claims)
+    const info = {
+      title: meta.title,
+      updated: meta.updated,
+      minutes: Math.max(1, Math.ceil(body.length / 350)),
+    }
+    let note
+    if (encrypted || !listed) {
+      if (encrypted && (!keyRef || !Object.hasOwn(keys, keyRef) || !keys[keyRef]?.trim()))
+        throw Error(ref.name + ' · 未配置阅读口令 ' + (keyRef || 'keyRef'))
+      seed ??= routeSeed(root)
+      const token = tokenFor(seed, meta.id, access, listed)
+      const payload = {
+        ...info,
+        html: render(),
+        images: Array.from(images.values(), ({ mime, bytes }) => ({
+          mime,
+          data: bytes.toString('base64'),
+        })),
+      }
+      const envelope = encrypted
+        ? encrypt(payload, keys[keyRef], token)
+        : { v: 1, mode: 'unlisted', payload }
+      files.set(path.join(pages, 'public/bundles', token + '.json'), JSON.stringify(envelope))
+      ref.url = '/read/?n=' + token
+      if (!listed) continue
+      note = { id: token, title: meta.title, url: ref.url, locked: true }
+    } else {
+      const url = '/' + [section, group, ...parts, stem].map(checked).join('/')
+      if (routes.has(url)) throw Error('重复的文章路径 ' + url)
+      routes.add(url)
+      for (const [rel, { bytes }] of images)
+        files.set(path.join(pages, section, group, ...parts, rel), bytes)
+      note = { ...info, id: meta.id, url: url + '.html' }
+      ref.url = note.url
+      index.push({ id: meta.id, blocks })
+      files.set(path.join(pages, url + '.md'), page({ title: meta.title, noteId: meta.id }, body))
+    }
+    ids.add(note.id)
+    if (!byGroup.has(group)) byGroup.set(group, [])
+    byGroup.get(group).push(note)
+  }
+  for (const { id, name, groups, showWhenEmpty } of catalog) {
+    const category = { id, name, groups: [] }
+    for (const g of groups) {
+      const notes = byGroup.get(g.id) || []
+      notes.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))
+      if (notes.length)
+        category.groups.push({ name: g.name, id: g.id, icon: g.icon, color: g.color, notes })
+    }
+    // An empty landing page can only represent a publicly listed project.
+    const project = scopes.find((s) => s.name === `content/${id}/_project.yml`)?.policy
+    const showEmpty = showWhenEmpty === true && project?.access === 'public' && project.listed
+    if (category.groups.length || showEmpty) {
+      categories.push(category)
+      files.set(path.join(pages, id, 'index.md'), page({ title: name, section: id }))
+    }
+  }
+  files.set(path.join(pages, 'index.md'), page({ title: '首页', home: true }))
+  files.set(
+    path.join(pages, 'read/index.md'),
+    page({
+      title: '分享笔记',
+      shared: true,
+      head: [
+        ['meta', { name: 'robots', content: 'noindex,nofollow,noarchive' }],
+        ['meta', { name: 'referrer', content: 'no-referrer' }],
+      ],
+    }),
+  )
+  return { files, categories, index, scopes, ids }
+}
+
+export function collect(root = process.cwd()) {
+  const pages = path.join(root, 'docs/pages')
+  const generated = path.join(root, 'docs/.vitepress/theme/generated')
+  const { files, categories, index, scopes, ids } = plan(root)
+  if (fs.existsSync(pages))
+    for (const name of fs.readdirSync(pages, { recursive: true })) {
+      const file = path.join(pages, name)
+      if (!files.has(file) && fs.lstatSync(file).isFile()) fs.unlinkSync(file)
+    }
+  for (const [file, body] of files) write(file, body)
+  write(path.join(generated, 'catalog.json'), JSON.stringify(categories))
+  write(path.join(generated, 'search.json'), JSON.stringify(index))
+  localWrite(root, 'publish-report.json', JSON.stringify(scopes, null, 2))
+  return { categories, index, scopes, ids }
+}

@@ -1,0 +1,183 @@
+# wonderland
+
+个人课程、科研与随笔站，基于 VitePress 和 Vue。第三阶段加入 GitHub 登录、跨端讨论与点赞、站主访问统计。支持项目、目录、文件三级发布规则，可以单独控制标题可见性和口令阅读。
+
+## 先用本机面板
+
+在仓库目录运行 `./start.sh`，然后打开 [站点](http://127.0.0.1:5173/) 或 [发布设置](http://127.0.0.1:5180/)。开发站顶部的设置图标也能打开面板。两项服务只监听本机。面板和写入接口不会打包到 GitHub Pages。
+
+1. 选择“项目”“目录”或“文件”。课程笔记、科研小结、个人随笔各为一个项目，目录可任意嵌套。左侧显示当前生效状态，右侧显示规则所在路径。
+2. 选择“继承”“公开”“口令加密”或“不发布”。再选择标题是否显示。想只通过链接分享时选择“隐藏标题”。
+3. 选“口令加密”时可沿用上级口令、复用已有名称，或新建本机口令。名称如 `HCI_READ`，只使用大写字母、数字和下划线。新口令至少 12 个字符，建议用密码管理器生成足够长的随机口令。
+4. 点“预览变更”，检查受影响的文章，再点“保存到本机”。扩大可见范围需要明确确认。操作写入 YAML / Markdown 文件，仅更新本地预览。**不会自动提交 Git，也不会自动上线。**
+5. 切到“文件”选择具体的笔记，点击“查看”或“复制链接”。面板提供的是本机链接，外部读者不能使用 127.0.0.1。上线后将 `/read/?n=…` 追加到实际站点根地址，并通过其他渠道传递口令。
+
+想试一遍图文加密，可选择“课程笔记 → 人机交互系统”中的《人机交互复习重点》。当前示例均为公开资料，未设置共用口令。
+
+| 生效策略 | 资料树 | 搜索与最近更新 | 知道链接后 |
+| --- | --- | --- | --- |
+| 公开，显示标题 | 显示 | 显示 | 直接阅读 |
+| 公开，隐藏标题 | 不显示 | 不显示 | 直接阅读，任何人都能转发 |
+| 加密，显示标题 | 标题和锁标记 | 不显示 | 口令解锁正文与所有配图 |
+| 加密，隐藏标题 | 不显示 | 不显示 | 解锁后才显示标题、正文与配图 |
+| 不发布 | 不显示 | 不显示 | 不生成文件，旧包从本次产物中移除 |
+
+加密或隐藏的文章关闭划线讨论。列出标题的加密文章在解锁后仍能点赞。隐藏文章不计赞。未列出的页面共用一个无标题信息的阅读入口，不在全站目录里注册逐篇路由。隐藏只减少发现入口，不承担保密功能。
+
+## 真实私密资料放在哪里
+
+**应先把原稿和原图放在 Git 忽略的 `private/` 内，再启用加密。** 公开源码仓库中的 Markdown、同级图片及历史版本可以直接下载。给 `content/` 中的文章加密，仅保护新生成的网页产物。已下载、已经提交的文件和过去公开的副本都无法靠改口令收回。
+
+~~~text
+private/
+  research/
+    _project.yml
+    papers/
+      _policy.yml
+      draft.md
+      assets/
+        graph.webp
+~~~
+
+在 `content/catalog.json` 注册的项目和分组下按同样结构存放私有稿件。比如上面的项目是 research、分组是 papers。先创建文件，刷新面板即可看到带“私有”前缀的项目。私有树与 `content/` 各自继承，私有树默认不发布，仅允许加密发布。两处的文章 ID 不能重复。若希望目录名也保密，不要把机密名称写进提交到 Git 的 catalog.json。
+
+### 直接编辑规则
+
+也可以手工配置。全站的 `content/_project.yml` 当前设置公开，迁移前的 12 篇示例已改为继承。项目级文件放在 `content/courses/_project.yml`、`content/research/_project.yml` 或 `content/essays/_project.yml`。分组及任意子目录使用 `_policy.yml`。文章级字段写在 Markdown 文件头。逐字段从外到内继承。没有任何 access 时默认不发布，listed 默认 true。
+
+~~~yaml
+# private/research/_project.yml
+access: encrypted
+keyRef: LAB_NOTES
+listed: true
+~~~
+
+~~~yaml
+# private/research/papers/_policy.yml
+listed: false
+~~~
+
+~~~markdown
+---
+id: lab-notes-01
+title: 实验笔记
+updated: '2026-12-27'
+---
+
+## 实验条件
+
+![结果图](./assets/graph.webp)
+~~~
+
+上述文章继承项目口令并隐藏标题。只有想覆盖目录设置时才在文件头添加相应字段。
+
+- `access: public` 明文阅读，`access: encrypted` 口令阅读。用 `listed: false` 隐藏标题，`access: hidden` 是仅隐藏标题的简写，保留上级加密要求。
+- `access: omit` 阻止整个子树发布，下级无法覆盖。文章 `draft: true` 同样不发布。将“加密”改为“公开”、将“隐藏标题”改为“显示标题”时，若覆盖的是上级规则，须在覆盖处明确写 `allowPublishOverride: true`。
+- 目录和文件使用小写英文、数字和连字符，图片可使用中文名。正文采用 Markdown 图片语法。受限页面不运行内嵌 HTML、Vue 组件或脚本。图片缺失、越界、明文与加密文章复用同一图片内容、口令缺失等会阻止构建。不要在公开正文中粘贴隐藏链接或引用私有原文。
+- 如需更换口令，请新建一个口令名称并在目标范围选用，重新构建发布。遗失口令可用保留的原稿和新口令重新生成。面板不会回显以前保存的口令。
+
+### 本地文件与发布
+
+| 路径 | 内容 |
+| --- | --- |
+| `.local/keys.json` | 本机口令名称到口令的 JSON 对象。该文件在本机以明文保存，权限限制为当前用户，切勿上传。 |
+| `.local/route-seed` | 用于稳定分享地址的随机种子。在其他构建机上需提供相同值。 |
+| `.local/publish-report.json` | 本机生效规则、路径和链接清单，含私有标题，不应外发。 |
+| `docs/.vitepress/dist/` | 通过检查后的静态发布目录。只发布此目录的内容。 |
+
+请将原稿、密钥及链接种子备份到可信位置。`private/` 和 `.local/` 都在 .gitignore 中。跨机器构建支持环境变量 `WONDERLAND_KEYS`（JSON 对象）与 `WONDERLAND_ROUTE_SEED`（至少 32 个字符），前者同名项优先于本地配置。不要给这些变量加 VITE_ 前缀。GitHub Actions 的同名仓库 Secrets 已预留，未设置时不会获得你的本地文件。涉及 private/ 原稿时建议在本地构建后单独发布 dist，直接在远程运行工作流不包含本机私有稿件。无固定种子的全新构建机会产生新的分享地址。
+
+### 密文与浏览器行为
+
+构建时将 Markdown 渲染成 HTML，提取所有同级图片，按文档去重，把标题、正文、图片字节一起打包。每个文档独立生成 16 字节随机盐和 12 字节随机 IV，使用 PBKDF2-HMAC-SHA256（600000 次）和 AES-256-GCM，附加认证数据绑定版本和分享标识。浏览器通过 Web Crypto 本地解密，使用临时 Blob 地址展示配图。重新上锁、刷新或离开时释放图片引用，站点不将阅读口令写入本地存储。需 HTTPS 或 localhost 环境。
+
+静态托管的访问者可以下载密文包，文件数量和大小可见。口令过弱、读者复制内容、托管方被篡改等风险不由本方案消除。需要按人撤销、禁止下载或受保密协议限制的资料，请保持不发布。
+
+## 运行与开发
+
+推荐 Node.js 24。Linux 或 macOS 可运行 `./start.sh` 选择兼容运行时并安装依赖，也可直接使用 `npm ci` 和下表中的 npm 脚本。
+
+| 命令 | 用途 |
+| --- | --- |
+| `./start.sh` 或 `npm run dev` | 开发站 5173 与本机面板 5180，可分别用 PORT、MANAGE_PORT 修改 |
+| `./start.sh manage` | 单独打开设置面板，用于配置尚未建立的密钥 |
+| `./start.sh check` | 执行自动测试、静态构建、逐篇校验段落索引和分享包 |
+| `./start.sh preview` | 重新构建并在 4173 端口预览，避免沿用旧公开页面 |
+| `SITE_BASE=/wonderland/ ./start.sh check` | 模拟 GitHub Pages 项目子路径 |
+
+运行面板时不需要同时启动第二个 manage 进程。若手工配置写错，先根据终端反馈修正，再重新运行构建。构建失败后请勿发布此前的旧 dist。
+
+## 如何添加笔记
+
+公开随笔放在 `content/essays/journal/`，配图放在同级 `assets/`。个人随笔分区开启了 `showWhenEmpty`，项目设为公开且显示标题时，即使还没有文章也保留分区入口。隐藏或不发布的文章不会出现在分区和搜索中。私密随笔按上文说明放在 `private/essays/journal/`。
+
+1. 选取 `content/catalog.json` 里已有的分类与分组，如 `content/courses/hci/`。新增分组要同时建立对应目录。分组的 id 使用全站唯一的英文短名。
+2. 在该目录新建 `usability.md`，文件名使用小写英文、数字和连字符。中文标题在文档头填写。图片放进同级 `assets/`。
+3. 用下面的格式开始。暂时没有图片时去掉图片那一行。保存后开发服务器会重新整理目录。修改结构后若页面尚未更新，可重启开发服务器。
+
+~~~markdown
+---
+id: hci-usability
+title: 可用性测试记录
+updated: '2026-12-27'
+---
+
+简述这份记录的目标。
+
+## 观察结果
+
+这里是可以检索和划线的段落。
+
+![测试流程](./assets/flow.webp)
+~~~
+
+- 保持文章 id 唯一且稳定，移动文章时不要更改 id。改文件名会更换链接。每个分组按 updated 从新到旧排序。
+- 图片放在同级 `./assets/`。支持 PNG、JPEG、WebP、GIF、AVIF 和可信的 SVG。
+- `docs/pages/` 与 `docs/.vitepress/theme/generated/` 由脚本维护，每次构建都会重新整理，请直接编辑 `content/`。
+
+## 本阶段交互
+
+- 点击首页的“课程笔记”“科研小结”或“个人随笔”进入对应目录，点笔记标题进入阅读页。点击左上角星球或站名返回首页。分区页和阅读页共用顶部导航，点放大镜可搜索或查看最近更新。
+- 阅读页左侧只列出当前分区的笔记，通过顶部导航切换分区。宽屏右侧的本页目录与划线评论各占一半可用高度，内容超出时各自滚动。小屏上从正文上方的“本页目录”跳转章节，从文末的“划线评论”查看讨论。
+- 滚动正文时，右侧优先展示屏幕内划线对应的讨论，按原文顺序排列。点击“全部”仍可按原顺序查看整篇笔记的讨论，包括原文已更改、无法定位的评论。
+- 将鼠标移到正文虚线或右侧评论上，两处会同时高亮。点击右侧引用跳到原文，点击评论内容或正文虚线打开讨论。也可用 Tab 在这些入口间切换，按回车操作。
+- 桌面端点击目录旁的左箭头收起侧栏，点击屏幕左边缘中间的右箭头重新展开。分区页和笔记页分别记住当前标签页内的选择。手机上可折叠分区标题下的目录，阅读时用左上角菜单切换笔记。
+- 使用 Ctrl / ⌘ + K 搜索，方向键选择，回车跳转。正文和小标题每处命中各自显示，目标会短暂高亮，链接中包含段落标识。仅匹配文章名或分组名时，定位到文章标题。搜索索引首次打开时按需加载，无需外部服务。段落内容变化会影响该段的旧链接。
+- 选中同一段普通文字，点击“划线评论”参与讨论。未登录时，点击评论、回复或点赞后才会出现登录提示，点击提示可通过 GitHub 登录。引用最多 240 字，评论最多 500 字。可定位、回复或删除。原文变更后旧讨论保留在列表中。删除最后一条消息会一并移除划线。
+- 公开讨论和单篇累计阅读量任何读者可看。读者可以删除自己的消息，站主可以删除任意消息。加密文章不开放评论，列出标题的加密文章解锁后可点赞。隐藏文章关闭讨论、点赞、访问计数。
+- 点赞和取消按 GitHub 数字 ID 同步，每篇每个账号最多一赞。切回页面立即更新，前台每 15 秒同步一次。旧版私人批注仍可在原浏览器查看、删除，绝不自动上传。旧匿名点赞保留在原存储，无法与账号对应，未并入新计数。
+
+## 本机登录与站主统计
+
+开发站不需要云账号就能阅读和记录访问。首次使用真实登录时可按以下步骤配置。
+
+1. 在 GitHub [注册本机 OAuth App](https://github.com/settings/applications/new)，主页填 `http://127.0.0.1:5173/`，Authorization callback URL 填 `http://127.0.0.1:5173/api/auth/callback`。自定义端口时同步修改回调地址。
+2. 打开[本机发布设置的 GitHub 登录区](http://127.0.0.1:5180/#github)，填写 Client ID 和 Client Secret 并保存。它们保存在 Git 忽略的 `.local/oauth.json`，面板只回传是否已配置。也可从服务进程环境传入 `GITHUB_CLIENT_ID` 和 `GITHUB_CLIENT_SECRET`，优先于文件。不要发到聊天、提交到仓库或使用 VITE_ 前缀保存密钥。
+3. 刷新站点，点右上角“登录”。使用同一 GitHub 账号登录其他设备即可共享同一服务中的数据。本机仅监听 127.0.0.1，其他实体设备需要接入线上服务。本机 SQLite 位于 `.local/wonderland.sqlite`，独立于线上 D1，备份时请停止服务并妥善保管。
+4. 默认唯一站主为 wonder-lan，GitHub 数字 ID 为 `114327776`，可用服务端 `OWNER_GITHUB_ID` 更换。以站主登录后，点击右上角账号 → 全站访问统计。是否站主由 API 核验，未登录返回 401，其他账号返回 403。管理数据不进静态文件或浏览器持久缓存。
+
+统计按北京时间聚合。按日展示 14 天、按月展示 12 个月、按年展示 5 年。可选截止日或前后翻页，最后一期只算至截止日。全站访问量包含首页、分区和文章。文章阅读量只计文章。页面在前台连续停留 2 秒上报一次，刷新后重新计数，锚点跳转不重复计数。已登录站主不计入，列出的加密文章解锁后才上报。访问表仅记录随机事件 ID、页面标识和日期。同一次上报重试会去重。数字代表页面浏览次数，可能包含机器人或重复访问，不能用来推算独立访客数。
+
+登录采用 [GitHub OAuth 授权码流程](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps)，含 state、PKCE 和短期 HttpOnly 绑定 cookie。服务端调用 [GitHub 当前用户接口](https://docs.github.com/en/rest/users/users#get-the-authenticated-user) 确认 ID 与用户名，不申请仓库权限，GitHub 令牌不入库、不返回网页。页面通过 90 秒内有效的一次性票据和本标签页凭证换取站内会话。会话仅存于 sessionStorage，最长 7 天，退出后当前会话失效。不要在同源网站部署不受信任的脚本。公开评论包含引用原文和公开用户名，请勿提交隐私信息。
+
+## GitHub Pages 与共享服务
+
+前端仍由 GitHub Pages 托管，登录、评论、点赞和统计使用 Cloudflare Worker 与 D1。单独发布静态页面时，阅读和搜索可用，未连接的计数显示短横线。以下步骤只在准备上线时执行。
+
+1. 在仓库根目录执行 `./start.sh check`，生成公开目录与段落索引。使用已登录的 Wrangler 创建数据库，如 `wrangler d1 create wonderland`。复制 `worker/wrangler.example.toml` 到 `worker/wrangler.toml`，填写数据库 ID、实际站主 ID，以及含项目路径和末尾斜杠的 SITE_URL，例如 `https://your-name.github.io/wonderland/`。
+2. 执行 `wrangler d1 execute wonderland --remote --file worker/schema.sql --config worker/wrangler.toml` 初始化表。该脚本保留旧版匿名投票表。执行 `wrangler deploy --config worker/wrangler.toml` 取得 Worker 根地址。
+3. 单独注册线上 GitHub OAuth App，主页为 SITE_URL，回调为 Worker 根地址追加 `/api/auth/callback`，如 `https://wonderland-api.example.workers.dev/api/auth/callback`。在本机的 wrangler.toml 填好 GITHUB_CLIENT_ID，重新部署。按 [Cloudflare Secrets 文档](https://developers.cloudflare.com/workers/configuration/secrets/) 运行 `wrangler secret put GITHUB_CLIENT_SECRET --config worker/wrangler.toml` 并在交互提示中输入密钥。
+4. 将 GitHub 仓库 Actions Variables 的 `VITE_API_BASE` 设为 Worker 根地址，不含 /api。Settings → Pages 选择 GitHub Actions，手动运行 Publish wonderland。流程只发布 `docs/.vitepress/dist/`。**每次更新正文、增删文章或收紧权限时，先用同一份内容和相同路由种子重新构建、部署 Worker，再发布页面**，以免旧接口仍能提供原公开讨论。只改为隐藏或加密不会自动清除已存入数据库的历史评论，请按需删除。
+5. 示例配置通过 Cloudflare 的 API_LIMIT 绑定对每个边缘节点上的同一来源 IP 每分钟限流约 240 次，预检请求除外。IP 不写入 D1。按需设置日志、数据库备份与清理策略。用访客确认单篇计数可读，用两个已登录浏览器验证点赞与回复，再用站主检查统计。未部署到云端时，可用 `npm test` 运行内存 SQLite 和模拟 GitHub 回调测试。测试不触及真实账号或生产数据库。
+
+## 代码入口
+
+- `scripts/policy.mjs` 和 `scripts/content.mjs` 负责策略继承与发布分流。`scripts/manage/` 为本机面板，`scripts/envelope.mjs` 与主题内 `unlock.js` 分别负责构建加密、浏览器解密。
+- `tests/privacy.test.mjs` 验证多层继承、文件冲突、图文加密往返以及变更预览。
+
+- `docs/.vitepress/theme/Home.vue` 负责首页，`SectionIndex.vue` 负责三个分区的目录和笔记列表，`IconTips.vue` 统一显示悬停和键盘焦点提示，`Reader.vue` 负责阅读及批注，`Layout.vue` 负责全局搜索与路由，`Like.vue` 负责点赞。
+- `scripts/content.mjs` 过滤公开原稿并生成导航和索引，`scripts/anchors.mjs` 给 Markdown 段落和标题分配标识，`scripts/audit.mjs` 核对生成的 HTML。
+- `tests/site.test.mjs` 覆盖发布规则、图片引用、重复段落和检索。
+- `worker/api.mjs` 与 `worker/auth.mjs` 为本机与云端共用的接口，`scripts/social.mjs` 适配本机 SQLite。`tests/social.test.mjs` 检查跨端一致性、登录生命周期、权限与跨年统计。
+- 首页以站主提供的湖岸飞鸟照为原景，以纸质封面为画风参考，用 AI 重绘了低饱和蓝绿色横版和竖版插画。根据封面比例切换构图，深色模式叠加夜色、星点和月牙。首页全屏显示插画、标题和分区入口，工具按钮悬浮在右上角。原照片不发布。B612 图标和首页 WebP 背景保存在 `docs/.vitepress/theme/art/`。主要色板在 `style.css`，首页和阅读背景在 `landscape.css`，分区颜色和响应式排版在 `sections.css`。
+- 分区中文标题使用 Noto Serif CJK SC SemiBold 的 11 字子集（`art/section-headings.woff`），其他中文回退到系统字体。英文站名和目录序号采用 Instrument Serif（授权见 `art/Instrument-Serif-LICENSE.txt`），辅助字体为 Bricolage Grotesque，功能图标使用 Lucide。字体均由站点本地提供，其他许可见 THIRD-PARTY-NOTICES.txt。

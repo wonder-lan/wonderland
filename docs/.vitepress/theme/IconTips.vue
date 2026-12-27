@@ -1,0 +1,155 @@
+<script setup>
+import { ref, shallowRef, onMounted, onUnmounted, nextTick } from 'vue'
+
+// Use the accessible names already on icon buttons. A data-tip can provide a
+// more specific action, e.g. which color scheme will become active.
+const selector = '[data-tip], .icon[aria-label], .identity[aria-label]'
+const anchor = shallowRef(null)
+const bubble = ref()
+const position = ref()
+const shortcut = ref('')
+let pending, timer
+
+function dismiss() {
+  clearTimeout(timer)
+  pending = null
+  anchor.value = null
+}
+function present(event) {
+  const keyboard = event.type === 'focusin'
+  const el = event.target.closest(selector)
+  if (!el || el.disabled || event.pointerType === 'touch') return
+  if (keyboard && !el.matches(':focus-visible')) return
+  if (anchor.value === el || pending === el) return
+  dismiss()
+  pending = el
+  timer = setTimeout(
+    async () => {
+      if (!el.isConnected || !el.getClientRects().length) return dismiss()
+      const box = el.getBoundingClientRect()
+      anchor.value = el
+      position.value = { visibility: 'hidden' }
+      await nextTick()
+      if (anchor.value !== el || !bubble.value) return
+      const { width, height } = bubble.value.getBoundingClientRect()
+      const center = box.left + box.width / 2
+      const left = Math.max(
+        8,
+        Math.min(center - width / 2, document.documentElement.clientWidth - width - 8),
+      )
+      const above = box.bottom + height + 16 > innerHeight && box.top > height + 16
+      position.value = {
+        left: left + 'px',
+        top: (above ? box.top - height - 7 : box.bottom + 7) + 'px',
+        '--pointer': Math.max(12, Math.min(width - 12, center - left)) + 'px',
+        '--rotation': above ? '225deg' : '45deg',
+        '--edge': above ? '100%' : '0%',
+      }
+    },
+    keyboard ? 0 : 270,
+  )
+}
+function leave(event) {
+  if (!pending?.contains(event.target)) return
+  if (event.relatedTarget instanceof Node && pending.contains(event.relatedTarget)) return
+  dismiss()
+}
+function onKey(event) {
+  if (
+    event.key === 'Escape' ||
+    event.key === 'Enter' ||
+    event.key === ' ' ||
+    event.ctrlKey ||
+    event.metaKey
+  )
+    dismiss()
+}
+const listeners = {
+  pointerover: present,
+  pointerout: leave,
+  focusin: present,
+  focusout: leave,
+  pointerdown: dismiss,
+  click: dismiss,
+  scroll: dismiss,
+  keydown: onKey,
+}
+onMounted(() => {
+  shortcut.value = /Mac|iPhone|iPad/.test(navigator.platform) ? '⌘ K' : 'Ctrl K'
+  for (const [type, fn] of Object.entries(listeners)) document.addEventListener(type, fn, true)
+  window.addEventListener('resize', dismiss)
+})
+onUnmounted(() => {
+  dismiss()
+  for (const [type, fn] of Object.entries(listeners)) document.removeEventListener(type, fn, true)
+  window.removeEventListener('resize', dismiss)
+})
+</script>
+<template>
+  <!-- Place dialog hints in that dialog's top layer. -->
+  <Teleport v-if="anchor" :to="anchor.closest('dialog') || 'body'">
+    <div ref="bubble" class="icon-tip" :style="position" aria-hidden="true">
+      {{ anchor.dataset.tip || anchor.getAttribute('aria-label') }}
+      <kbd v-if="anchor.classList.contains('finder')">{{ shortcut }}</kbd>
+    </div>
+  </Teleport>
+</template>
+<style>
+.icon-tip {
+  --tip-paper: #f4fcf9;
+  --tip-line: #bcd9d5;
+  --tip-ink: #18464c;
+  position: fixed;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 16px);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+  padding: 8px 13px;
+  color: var(--tip-ink);
+  background: var(--tip-paper);
+  border: 1px solid var(--tip-line);
+  border-radius: 11px;
+  box-shadow: 0 5px 22px #0f3f501a;
+  font:
+    520 13px/1.5 var(--display),
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Noto Sans CJK SC',
+    sans-serif;
+  letter-spacing: 0.03em;
+}
+.dark .icon-tip {
+  --tip-paper: #23454e;
+  --tip-line: #48747b;
+  --tip-ink: #d6f5ec;
+}
+.icon-tip::before {
+  position: absolute;
+  content: '';
+  width: 8px;
+  height: 8px;
+  left: var(--pointer);
+  top: var(--edge);
+  background: var(--tip-paper);
+  border-top: 1px solid var(--tip-line);
+  border-left: 1px solid var(--tip-line);
+  transform: translate(-50%, -50%) rotate(var(--rotation));
+}
+.icon-tip kbd {
+  color: color-mix(in srgb, var(--tip-ink) 78%, var(--tip-paper));
+}
+@media (prefers-reduced-motion: no-preference) {
+  .icon-tip {
+    animation: tip-in 0.14s ease-out;
+  }
+  @keyframes tip-in {
+    from {
+      opacity: 0;
+    }
+  }
+}
+</style>

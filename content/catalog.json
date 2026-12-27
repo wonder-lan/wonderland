@@ -1,0 +1,81 @@
+[
+  {
+    "id": "courses",
+    "name": "课程笔记",
+    "groups": [
+      {
+        "id": "hci",
+        "name": "人机交互系统",
+        "icon": "MousePointer2",
+        "color": "purple"
+      },
+      {
+        "id": "algorithms",
+        "name": "数据结构与算法",
+        "icon": "Network",
+        "color": "orange"
+      },
+      {
+        "id": "networks",
+        "name": "计算机网络",
+        "icon": "Globe",
+        "color": "blue"
+      },
+      {
+        "id": "systems",
+        "name": "操作系统",
+        "icon": "Terminal",
+        "color": "green"
+      },
+      {
+        "id": "databases",
+        "name": "数据库系统",
+        "icon": "Database",
+        "color": "yellow"
+      },
+      {
+        "id": "software",
+        "name": "软件工程基础",
+        "icon": "Blocks",
+        "color": "pink"
+      }
+    ]
+  },
+  {
+    "id": "research",
+    "name": "科研小结",
+    "groups": [
+      {
+        "id": "papers",
+        "name": "论文阅读",
+        "icon": "BookOpenText",
+        "color": "orange"
+      },
+      {
+        "id": "experiments",
+        "name": "实验记录",
+        "icon": "FlaskConical",
+        "color": "purple"
+      },
+      {
+        "id": "tools",
+        "name": "研究工具",
+        "icon": "Wrench",
+        "color": "blue"
+      }
+    ]
+  },
+  {
+    "id": "essays",
+    "name": "个人随笔",
+    "showWhenEmpty": true,
+    "groups": [
+      {
+        "id": "journal",
+        "name": "日常随笔",
+        "icon": "Feather",
+        "color": "green"
+      }
+    ]
+  }
+]

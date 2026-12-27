@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="/b612.svg" />
+    <title>发布设置 · wonderland</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <strong><img width="40" height="40" src="/b612.svg" alt="" /> wonderland</strong
+      ><span>本机管理</span><a id="site" target="_blank" rel="noreferrer">打开站点 ↗</a>
+    </header>
+    <main>
+      <h1>发布设置</h1>
+      <p>项目决定默认规则，子目录和文件可以单独设置。保存后更新本地预览，线上站点需要重新发布。</p>
+      <div class="panes">
+        <aside>
+          <div class="tabs">
+            <button data-type="project">项目</button><button data-type="directory">目录</button
+            ><button data-type="file">文件</button>
+          </div>
+          <input type="search" id="filter" placeholder="按标题或路径查找" aria-label="查找范围" />
+          <div id="list"></div>
+        </aside>
+        <section>
+          <div class="title">
+            <h2 id="name">加载中…</h2>
+            <b id="effective"></b>
+          </div>
+          <code id="path"></code>
+          <form id="editor" autocomplete="off" hidden>
+            <fieldset>
+              <legend>阅读方式</legend>
+              <div id="access" class="choices">
+                <button type="button" data-v="">继承</button
+                ><button type="button" data-v="public">公开</button
+                ><button type="button" data-v="encrypted">口令加密</button
+                ><button type="button" data-v="omit">不发布</button>
+              </div>
+            </fieldset>
+            <fieldset id="visibility">
+              <legend>标题与目录</legend>
+              <div id="listing" class="choices">
+                <button type="button" data-v="">继承</button
+                ><button type="button" data-v="yes">显示标题</button
+                ><button type="button" data-v="no">隐藏标题</button>
+              </div>
+            </fieldset>
+            <div id="keybox" hidden>
+              <label>阅读口令<select id="key"></select></label>
+              <div id="newkey" hidden>
+                <label
+                  >新口令名称<input
+                    id="ref"
+                    placeholder="例如 HCI_READ"
+                    maxlength="48"
+                    spellcheck="false"
+                /></label>
+                <label
+                  >新口令<input
+                    id="password"
+                    type="password"
+                    placeholder="至少 12 个字符，推荐使用随机长口令"
+                    autocomplete="new-password"
+                /></label>
+                <label
+                  >确认新口令<input
+                    id="again"
+                    type="password"
+                    placeholder="再次输入"
+                    autocomplete="new-password"
+                /></label>
+                <small>仅保存在本机 .local/keys.json。请妥善备份，不要提交此文件。</small>
+              </div>
+            </div>
+            <div class="hint" id="hint"></div>
+            <label class="check" id="override-row"
+              ><input type="checkbox" id="override" />允许覆盖上级的隐藏或加密设置</label
+            >
+            <div id="share" hidden>
+              <span id="url"></span><button type="button" id="copy">复制链接</button
+              ><a id="visit" target="_blank" rel="noreferrer">查看 ↗</a>
+            </div>
+            <div id="diff" hidden>
+              <h3>变更预览</h3>
+              <div id="changes"></div>
+              <label class="check" id="confirm-row"
+                ><input type="checkbox" id="confirmed" />我已核对扩大可见范围的文件</label
+              >
+            </div>
+            <div class="actions">
+              <button type="button" id="reset">还原</button
+              ><button type="submit" id="save">预览变更 →</button>
+            </div>
+          </form>
+          <div role="status" id="status"></div>
+        </section>
+      </div>
+      <details id="github">
+        <summary>GitHub 登录　<small id="configured"></small></summary>
+        <p>
+          <a href="https://github.com/settings/applications/new" target="_blank" rel="noreferrer"
+            >注册本机 OAuth App ↗</a
+          >，将回调地址设为 <code id="callback"></code>
+        </p>
+        <form id="credentials" autocomplete="off">
+          <label>Client ID<input required id="client-id" spellcheck="false" /></label>
+          <label
+            >Client Secret<input
+              required
+              id="client-secret"
+              type="password"
+              autocomplete="new-password"
+          /></label>
+          <small
+            >仅保存在本机 .local/oauth.json，保存后请刷新站点。此处不会修改 GitHub 账号。</small
+          >
+          <div class="actions"><button type="submit">保存登录配置</button></div>
+          <p role="status" id="oauth-status"></p>
+        </form>
+      </details>
+      <footer>
+        隐藏只会移除目录与搜索入口。公开仓库可直接下载原稿，敏感内容请放入 Git 忽略的
+        private/，再设置口令加密。
+      </footer>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 590 360" fill="none" stroke="#211e32" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+ <path id="spark" d="M0-26Q2-2 20 0Q2 2 0 26Q-2 2-20 0Q-2-2 0-26Z"/>
+ <pattern id="keys" x="0" y="0" width="19" height="13" patternUnits="userSpaceOnUse"><rect width="15.5" height="9" x="1" y="1" rx="1.6" fill="#423872" stroke-width="1.5"/></pattern>
+ <pattern id="check" width="20" height="20" patternUnits="userSpaceOnUse"><path fill="#211e32" stroke="none" d="M0 0h10v10H0zM10 10h10v10H10z"/></pattern>
+ <pattern id="dots" width="7" height="7" patternUnits="userSpaceOnUse"><circle r="1.15" cx="3" cy="3" fill="#282039" stroke="none"/></pattern>
+ <clipPath id="world"><circle r="51"/></clipPath>
+</defs>
+<!-- distant orbit -->
+<g stroke-width="2.2" stroke-dasharray="7 9" transform="rotate(-17 301 185)"><ellipse cx="301" cy="185" rx="276" ry="89"/></g>
+<use href="#spark" transform="translate(179 59) rotate(8) scale(.8)" fill="#fffdf6"/>
+<use href="#spark" transform="translate(159 82) scale(.36)" fill="#211e32"/>
+<use href="#spark" transform="translate(39 204) rotate(-10) scale(.59)" fill="#211e32"/>
+<use href="#spark" transform="translate(514 170) rotate(6) scale(.78)" fill="#ffea62"/>
+<circle cx="529" cy="67" r="7" fill="#ff692e"/><circle cx="202" cy="311" r="6" fill="#faf9ed"/>
+<!-- floating notebook -->
+<g transform="translate(77 80) rotate(-22)">
+<path d="m-28 4 56-7 17 73-62 7-8-7Z" fill="#222035"/>
+<path d="m-28 4 58-4 12 65-58 7q-9 0-9-8Z" fill="#fffdf2"/>
+<path d="M-29 5q0-7 7-7l47-4 11 62-54 7q-4 0-7 5Z" fill="#ff7239"/>
+<path d="M-13-2-4 61" stroke-width="2.3"/><path d="M-6 10 19 7l2 12-25 3Z" fill="#fff6d6" stroke-width="2.1"/>
+<path d="m-34 13 10-1m-9 14 11-1m-9 14 11-1m-10 14 11-1" stroke-width="4"/>
+</g>
+<!-- computer -->
+<g transform="rotate(-9 310 180)">
+<path d="M195 79q0-15 14-15h231q14 0 14 15l-13 157H177Z" fill="#484071"/>
+<path d="M184 78q1-14 16-14h228q15 0 14 15l-12 157H170Z" fill="#b29bff"/>
+<g transform="translate(197 81) skewX(-5)">
+<rect width="232" height="143" rx="6" fill="#5141e6"/>
+<path d="M6 112q77 39 220-74v99H6Z" fill="url(#dots)" stroke="none" opacity=".5"/>
+<g transform="translate(117 72) rotate(-15)">
+<circle r="51" fill="#ffdf49"/>
+<g clip-path="url(#world)"><path d="M-45-41Q10-49 49 2T2 66Q68 39 55 0T-45-41Z" stroke="none" fill="#ff9e3c"/>
+<path d="M-47 18q53 31 107-13v51H-50Z" fill="#ff9743" stroke="none"/>
+<path d="M-53 26q76 29 111-26L50 57H-50Z" fill="url(#dots)" stroke="none"/>
+</g>
+<path d="M-49-14q-80 14 1 26 54 9 107-2 58-13-10-24l1 8q35 6-13 10-59 4-94-2-18-4 7-7Z" fill="#fffced" stroke-width="2.5"/>
+<path d="M-17-27q-4 6 0 11M2-27q-4 6 0 11" stroke-width="5"/>
+<path d="M-19-10q10 10 21 0" stroke-width="2.5"/>
+</g>
+<g fill="#fffef3" stroke="none"><use href="#spark" transform="translate(38 41) scale(.57)"/><use href="#spark" transform="translate(185 111) scale(.5)"/><use href="#spark" transform="translate(200 33) scale(.4)"/><circle cx="161" cy="18" r="2.5"/><circle cx="21" cy="97" r="2.5"/><circle cx="212" cy="76" r="3"/><circle cx="60" cy="117" r="3"/></g>
+</g>
+<path d="M171 234h270l-76 55q-6 5-14 5H86l-1-12Z" fill="#423676"/>
+<path d="M171 234h260l-76 48H85Z" fill="#dfd5ff"/>
+<path d="M85 282h270v12H95q-10 0-10-12Z" fill="#ad93fd"/>
+<g transform="matrix(.96 0 -1.57 .64 186 239)"><rect width="224" height="39" fill="url(#keys)" stroke="none"/><rect x="75" y="45" width="77" height="15" rx="2" stroke-width="2" fill="#b7a2fa"/></g>
+<path d="m109 288 42 0m48 0h43" stroke-width="2"/>
+</g>
+<!-- pop out cursor -->
+<g transform="translate(413 186) rotate(-6)"><path d="m0 0 73 41-29 5 19 31-15 8-20-32L8 76Z" fill="#211e32" transform="translate(4 5)"/><path d="m0 0 73 41-29 5 19 31-15 8-20-32L8 76Z" fill="#fffef5"/><path d="M-8-13l-6-13m-3 30-16-3m47-11 6-15" stroke="#fff" stroke-width="4"/></g>
+<!-- star sticker -->
+<g transform="translate(447 60) rotate(12)"><path d="M0-44 9-21 29-34 24-11 47-9 26 5 43 23 18 19 17 44 0 25-16 43-17 18-42 23-25 4-45-9-21-12-27-34-7-21Z" fill="#ff6b32"/><path d="m-8-7 1 7m13-7 1 7" stroke-width="4.4"/><path d="M-8 7q10 9 19-1"/></g>
+<g transform="translate(107 249) rotate(15)"><circle r="29" fill="#fffdf4"/><circle r="29" fill="url(#check)"/></g>
+<use href="#spark" transform="translate(499 291) scale(1.03)" fill="#fffdf1"/>
+<use href="#spark" transform="translate(528 268) scale(.45)" fill="#211e32"/>
+<path d="m66 288-13 10m31 3-7 15M126 69l17-10m-26-2 6-16" stroke-width="3"/>
+</svg>

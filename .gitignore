@@ -1,0 +1,14 @@
+node_modules/
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/.vitepress/theme/generated/
+docs/pages/
+.local/
+.env*
+!.env.example
+private/
+.DS_Store
+*.log
+worker/wrangler.toml
+.wrangler/
+.dev.vars*
