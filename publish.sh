@@ -34,8 +34,8 @@ wrangler whoami --json >/dev/null || { echo '请用 ./publish.sh --login 重新�
 stage=$(mktemp -d)
 trap 'rm -rf -- "$stage"' EXIT
 # Clone without checking out old pages so removed notes disappear in this release.
-git_auth() { git -c http.version=HTTP/1.1 -c http.postBuffer=335544320 -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
-git_auth clone --quiet --no-checkout --depth=1 "https://github.com/$repo.git" "$stage"
+git_auth() { git -c http.version=HTTP/1.1 -c http.postBuffer=67108864 -c credential.helper= -c 'credential.helper=!gh auth git-credential' "$@"; }
+git_auth clone --quiet --no-checkout --depth=1 --filter=blob:none "https://github.com/$repo.git" "$stage"
 dist=docs/.vitepress/dist
 test -s "$dist/index.html"
 if git -C "$stage" rev-parse --verify HEAD >/dev/null 2>&1; then
@@ -49,12 +49,44 @@ for file in "$dist"/*; do
 done
 touch "$stage/.nojekyll"
 git -C "$stage" add --all
-if ! git -C "$stage" diff --quiet --cached; then
-  git -C "$stage" -c user.name=wonder-lan -c user.email=114327776+wonder-lan@users.noreply.github.com commit -qm "Publish wonderland $(date -u +%Y-%m-%dT%H:%MZ)"
+# Keep main unchanged until every file has arrived. Small updates still use one push.
+git_site() {
+  git -C "$stage" -c diff.renames=false -c user.name=wonder-lan -c user.email=114327776+wonder-lan@users.noreply.github.com "$@"
+}
+push_site() {
+  for attempt in 1 2 3; do
+    if git_auth -C "$stage" push --quiet --atomic origin "$@"; then return 0; fi
+    sleep $((attempt * 3))
+  done
+  return 1
+}
+tree=$(git_site write-tree)
+refs=(HEAD:refs/heads/main)
+if git_site rev-parse --verify HEAD >/dev/null 2>&1; then
+  node scripts/pages-batches.mjs "$stage"
+  if [[ -f "$stage/.git/upload-part-00001" ]]; then
+    ref="refs/heads/pages-upload-${tree:0:12}-$$"
+    git_site read-tree HEAD
+    parts=("$stage"/.git/upload-part-*)
+    n=0
+    for part in "${parts[@]}"; do
+      n=$((n+1))
+      echo "上传公开附件 $n/${#parts[@]}"
+      git_site --literal-pathspecs add --pathspec-from-file="$part" --pathspec-file-nul
+      git_site commit -qm "Stage public assets $n/${#parts[@]}"
+      push_site "HEAD:$ref"
+    done
+    git_site read-tree "$tree"
+    refs+=(":$ref")
+  fi
 fi
-sha=$(git -C "$stage" rev-parse HEAD)
+if ! git_site diff --quiet --cached; then
+  git_site commit -qm "Publish wonderland $(date -u +%Y-%m-%dT%H:%MZ)"
+fi
+test "$(git_site rev-parse 'HEAD^{tree}')" = "$tree"
+sha=$(git_site rev-parse HEAD)
 wrangler deploy --config "$config"
-git_auth -C "$stage" push origin HEAD:refs/heads/main
+push_site "${refs[@]}"
 echo '正在等待 GitHub Pages 发布…'
 for attempt in {1..45}; do
   build=$(gh api "repos/$repo/pages/builds/latest" --jq '[.commit,.status]|join(" ")' 2>/dev/null || true)
