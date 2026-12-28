@@ -593,6 +593,10 @@ article img {
   margin: 23px auto;
 }
 article pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  tab-size: 4;
+  line-height: 1.7;
   border-radius: 13px;
   overflow: auto;
   padding: 17px;
@@ -601,6 +605,8 @@ article pre {
 }
 article pre code {
   background: none;
+  padding: 0;
+  white-space: inherit;
 }
 article code {
   background: var(--soft);
@@ -609,6 +615,88 @@ article code {
 }
 .dark .shiki span {
   color: var(--shiki-dark) !important;
+}
+.code-fold {
+  position: relative;
+  margin: 18px 0;
+  min-width: 0;
+  border-radius: 13px;
+  background: var(--soft);
+  border: 1px solid var(--border);
+}
+.code-fold summary,
+.code-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  letter-spacing: 0;
+  color: var(--muted);
+  cursor: pointer;
+  user-select: none;
+}
+.code-fold summary {
+  min-height: 44px;
+  padding: 5px 15px;
+  list-style: none;
+}
+.code-fold summary::-webkit-details-marker {
+  display: none;
+}
+.code-name {
+  font-weight: 650;
+  font-size: 12px;
+  color: var(--brand);
+  text-transform: uppercase;
+  white-space: nowrap;
+  max-width: max(32px, 100% - 191px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.code-toggle {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-left: auto;
+  color: var(--brand);
+}
+.code-toggle::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: translateY(-2px) rotate(45deg);
+}
+.code-fold[open] .code-toggle::after {
+  transform: translateY(2px) rotate(225deg);
+}
+.code-fold[open] .code-toggle span:last-child,
+.code-fold:not([open]) .code-toggle span:first-child {
+  display: none;
+}
+.code-wrap {
+  position: absolute;
+  top: 0;
+  right: 72px;
+  height: 44px;
+  padding: 0 7px;
+  gap: 5px;
+}
+.code-wrap input {
+  margin: 0;
+  width: 14px;
+  height: 14px;
+  accent-color: var(--brand);
+  cursor: pointer;
+}
+.code-fold pre {
+  margin: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0 0 13px 13px;
+}
+.code-fold:has(> .code-wrap input:not(:checked)) pre {
+  white-space: pre;
 }
 article table {
   display: block;
@@ -1764,9 +1852,6 @@ article :is(h4, h5, h6) {
 }
 article img[width] {
   border-radius: 5px;
-}
-article pre {
-  white-space: pre;
 }
 article :is(ul, ol) :is(ul, ol) {
   margin: 4px 0;

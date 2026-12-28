@@ -27,6 +27,7 @@ import {
 import { categories, notes } from './catalog.js'
 import { account, api, login, track } from './social.js'
 import NoteActions from './NoteActions.vue'
+import ImageViewer from './ImageViewer.vue'
 import LoginHint from './LoginHint.vue'
 import DirectoryToggle from './DirectoryToggle.vue'
 import ThreadList from './ThreadList.vue'
@@ -54,6 +55,14 @@ const collapsed = ref(false),
   outline = ref(),
   active = ref(''),
   tocOpen = ref(false)
+const viewer = ref()
+function previewImage(event) {
+  const target = event.target
+  if (!target.matches("img[aria-haspopup='dialog']")) return
+  if (event.type === 'keydown' && !['Enter', ' '].includes(event.key)) return
+  event.preventDefault()
+  viewer.value.open(target)
+}
 const category = categories.find((c) => c.id === props.note.section)
 const siblings = notes.filter((n) => n.section === props.note.section)
 const index = siblings.findIndex((n) => n.id === props.note.id)
@@ -375,6 +384,13 @@ onMounted(() => {
     id: h.id,
     label: h.textContent.trim(),
   }))
+  for (const image of article.value.querySelectorAll('img')) {
+    if (image.closest('a, button')) continue
+    image.tabIndex = 0
+    image.setAttribute('role', 'button')
+    image.setAttribute('aria-haspopup', 'dialog')
+    image.setAttribute('aria-label', image.alt ? '查看原图，' + image.alt : '查看原图')
+  }
   restoreTarget()
   scroll()
   window.addEventListener('scroll', scroll)
@@ -519,10 +535,17 @@ onUnmounted(() => {
             <LockKeyhole />重新上锁
           </button>
         </div>
-        <article ref="article">
+        <article
+          ref="article"
+          @click="previewImage"
+          @keydown="previewImage"
+          @toggle.capture="scroll"
+          @change="scroll"
+        >
           <div v-if="note.shared" v-html="note.html"></div>
           <Content v-else />
         </article>
+        <ImageViewer ref="viewer" />
         <NoteActions
           v-if="!note.unlisted"
           :note="note"

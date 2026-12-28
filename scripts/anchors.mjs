@@ -1,9 +1,11 @@
+import { codeBlocks } from './code-blocks.mjs'
 import { createHash } from 'node:crypto'
 import texmath from 'markdown-it-texmath'
 import katex from 'katex'
 
 // This rule runs on the same token sequence for both the index and the rendered pages.
 export function anchors(md) {
+  md.use(codeBlocks)
   md.use(texmath, { engine: katex, delimiters: 'dollars' })
   // Render standard elements so Vue leaves math and its accessible MathML intact.
   for (const rule of ['math_inline', 'math_inline_double', 'math_block', 'math_block_eqno']) {
