@@ -98,6 +98,12 @@
         "name": "需求分析与商业模式设计",
         "icon": "BookOpenText",
         "color": "blue"
+      },
+      {
+        "id": "security",
+        "name": "软件安全",
+        "icon": "ShieldCheck",
+        "color": "green"
       }
     ],
     "showWhenEmpty": true

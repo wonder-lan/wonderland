@@ -23,6 +23,7 @@ import {
   Smartphone,
   Boxes,
   ListChecks,
+  ShieldCheck,
   Feather,
   Files,
   LockKeyhole,
@@ -49,6 +50,7 @@ const icons = {
   Smartphone,
   Boxes,
   ListChecks,
+  ShieldCheck,
   Feather,
 }
 const sections = {
