@@ -26,7 +26,7 @@ import {
 } from 'lucide-vue-next'
 import { categories, notes } from './catalog.js'
 import { account, api, login, track } from './social.js'
-import Like from './Like.vue'
+import NoteActions from './NoteActions.vue'
 import LoginHint from './LoginHint.vue'
 import DirectoryToggle from './DirectoryToggle.vue'
 import ThreadList from './ThreadList.vue'
@@ -523,8 +523,9 @@ onUnmounted(() => {
           <div v-if="note.shared" v-html="note.html"></div>
           <Content v-else />
         </article>
-        <Like
+        <NoteActions
           v-if="!note.unlisted"
+          :note="note"
           :total="state.total"
           :liked="state.liked"
           :busy="busy"

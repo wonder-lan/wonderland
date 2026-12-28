@@ -777,22 +777,99 @@ article [id^='p-']:target {
   text-align: center;
   margin: 46px auto 9px;
 }
-.vote > button {
-  padding: 12px 25px;
-  font-size: 15px;
-  gap: 10px;
+.note-actions,
+.share-link,
+.manual-copy {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.note-actions {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+}
+.note-actions > button,
+.share-link,
+.manual-copy {
   border: 1px solid var(--border);
   background: var(--paper);
   border-radius: 40px;
-  font-weight: 550;
-  transition: 0.2s;
 }
-.vote > button:hover,
-.vote > button[aria-pressed='true'] {
-  background: #ccead9;
-  color: #0d6551;
-  border-color: #7eb99d;
-  transform: scale(1.04);
+.note-actions button {
+  font-size: 15px;
+  font-weight: 550;
+  gap: 8px;
+  height: 46px;
+  padding-inline: 20px;
+  border-radius: 40px;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+.note-actions > button {
+  height: 48px;
+}
+.note-actions button:enabled:hover,
+.note-actions .copied {
+  background: var(--soft);
+  color: var(--brand);
+}
+.note-actions > button[aria-pressed='true'] {
+  background: var(--tint);
+  color: var(--brand);
+  border-color: var(--brand);
+}
+.share-link span {
+  min-width: 4em;
+  text-align: center;
+}
+.share-link button:first-child:not(:only-child) {
+  border-radius: 40px 0 0 40px;
+}
+.share-link button + button {
+  position: relative;
+  min-width: 46px;
+  padding-inline: 0;
+  border-radius: 0 40px 40px 0;
+}
+.share-link button + button::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  height: 20px;
+  border-left: 1px solid var(--border);
+}
+.manual-copy {
+  width: min(100%, 440px);
+  margin: 0 auto 14px;
+  padding-left: 16px;
+}
+.manual-copy input {
+  flex: 1;
+  min-width: 0;
+  color: var(--brand);
+  font-size: 16px;
+}
+.manual-copy:focus-within {
+  outline: 2px solid var(--brand);
+}
+.manual-copy input:focus {
+  outline: none;
+}
+.manual-copy button {
+  width: 44px;
+  height: 44px;
+  color: var(--muted);
+}
+@media (max-width: 440px) {
+  .note-actions {
+    column-gap: 8px;
+  }
+  .note-actions button {
+    padding-inline: 12px;
+    font-size: 14px;
+    gap: 5px;
+  }
 }
 .vote small {
   display: block;
