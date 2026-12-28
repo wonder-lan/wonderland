@@ -377,6 +377,15 @@ body:has(.share-page) .reader-menu {
 .tree .folder {
   color: var(--ink);
 }
+.tree .empty-folder {
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 400;
+}
+.empty-folder small {
+  margin-left: auto;
+}
 .tree .folder[aria-expanded='true'] {
   color: var(--brand);
 }

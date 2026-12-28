@@ -443,7 +443,15 @@ onUnmounted(() => {
           <a :href="withBase('/' + category.id + '/')">{{ category.name }}</a>
         </h2>
         <div v-for="g in category.groups" :key="g.id">
-          <button class="folder" :aria-expanded="opened.includes(g.id)" @click="expand(g.id)">
+          <span v-if="!g.notes.length" class="folder empty-folder">
+            <BookOpen />{{ g.name }}<small>0</small>
+          </span>
+          <button
+            v-else
+            class="folder"
+            :aria-expanded="opened.includes(g.id)"
+            @click="expand(g.id)"
+          >
             <BookOpen />{{ g.name }}<ChevronDown v-if="opened.includes(g.id)" /><ChevronRight
               v-else
             />

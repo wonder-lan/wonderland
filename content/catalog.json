@@ -139,10 +139,25 @@
     "showWhenEmpty": true,
     "groups": [
       {
+        "id": "tech",
+        "name": "技术小结",
+        "icon": "CodeXml",
+        "color": "blue",
+        "showWhenEmpty": true
+      },
+      {
         "id": "journal",
-        "name": "日常随笔",
+        "name": "实践记录",
+        "icon": "NotebookPen",
+        "color": "green",
+        "showWhenEmpty": true
+      },
+      {
+        "id": "daily",
+        "name": "日常更新",
         "icon": "Feather",
-        "color": "green"
+        "color": "green",
+        "showWhenEmpty": true
       }
     ]
   }

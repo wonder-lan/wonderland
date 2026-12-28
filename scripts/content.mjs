@@ -175,18 +175,24 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
       ids.add(id)
     }
   }
-  for (const { id, name, groups, showWhenEmpty } of catalog) {
+  // Use the same visibility checks here and in the catalog passed to the cloud build.
+  const visibleScopes = new Set(
+    scopes.filter((s) => s.policy.access === 'public' && s.policy.listed).map((s) => s.name),
+  )
+  for (const section of catalog) {
+    const { id, name, groups } = section
+    if (section.showWhenEmpty && !visibleScopes.has(`content/${id}/_project.yml`))
+      section.showWhenEmpty = false
     const category = { id, name, groups: [] }
     for (const g of groups) {
       const notes = byGroup.get(g.id) || []
       notes.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))
-      if (notes.length)
+      if (g.showWhenEmpty && !visibleScopes.has(`content/${id}/${g.id}/_policy.yml`))
+        g.showWhenEmpty = false
+      if (notes.length || g.showWhenEmpty === true)
         category.groups.push({ name: g.name, id: g.id, icon: g.icon, color: g.color, notes })
     }
-    // An empty landing page can only represent a publicly listed project.
-    const project = scopes.find((s) => s.name === `content/${id}/_project.yml`)?.policy
-    const showEmpty = showWhenEmpty === true && project?.access === 'public' && project.listed
-    if (category.groups.length || showEmpty) {
+    if (category.groups.length || section.showWhenEmpty === true) {
       categories.push(category)
       files.set(path.join(pages, id, 'index.md'), page({ title: name, section: id }))
     }
@@ -204,7 +210,7 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
     }),
   )
   files.set(path.join(pages, 'public', 'wonderland-index.json'), JSON.stringify(categories))
-  return { files, categories, index, scopes, ids, sources, references }
+  return { files, categories, index, scopes, ids, sources, references, catalog }
 }
 
 export function collect(root = process.cwd(), snapshot) {

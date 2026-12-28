@@ -13,10 +13,10 @@
 | 查看线上笔记路径、标题和附件数 | `./start.sh list` |
 | 拉取编译原理第 8 讲并启动预览 | `./start.sh edit compilers/lec-08` |
 | 已经开着预览，再拉取一篇 | `./publish.sh --restore compilers/lec-01` |
-| 直接新建本地草稿并启动预览 | `./start.sh new essays/journal/spring "春日随笔"` |
+| 直接新建本地草稿并启动预览 | `./start.sh new essays/daily/spring "春日随笔"` |
 | 继续之前的编辑，只预览本机文件 | `./start.sh` |
 
-1. 用编辑器打开终端提示的 Markdown 文件。修改已有笔记时保留原有 `id` 和路径，更新 `updated`。本例新建的文件是 `content/essays/journal/spring.md`。图片放在同目录的 `assets/`，用 `![图](./assets/example.png)` 引用。
+1. 用编辑器打开终端提示的 Markdown 文件。修改已有笔记时保留原有 `id` 和路径，更新 `updated`。本例新建的文件是 `content/essays/daily/spring.md`。图片放在同目录的 `assets/`，用 `![图](./assets/example.png)` 引用。
 2. 新建草稿默认带 `draft: true`，去掉这行后才会出现在[本机预览](http://127.0.0.1:5173/)和发布范围里。用[发布设置](http://127.0.0.1:5180/)调整可见性。预览、搜索和设置面板只包含本机已有的笔记。
 3. 保存后，另开终端执行 `cd ~/wonderland && ./publish.sh`。该命令会合并本机所有符合规则的笔记。未拉取的原稿与附件会原样保留。等终端显示“已发布”再关闭。
 
@@ -24,7 +24,9 @@
 | --- | --- |
 | 课程笔记 | `content/courses/hci/`、`content/courses/databases/` |
 | 科研小结 | `content/research/papers/`、`content/research/experiments/` |
-| 个人随笔 | `content/essays/journal/` |
+| 技术小结 | `content/essays/tech/` |
+| 实践记录 | `content/essays/journal/` |
+| 日常更新 | `content/essays/daily/` |
 | 私密原稿 | `private/` 下的同名分区和分组，默认不发布 |
 
 ### 原稿恢复与磁盘清理
@@ -146,7 +148,9 @@ updated: '2026-12-27'
 
 ## 如何添加笔记
 
-公开随笔放在 `content/essays/journal/`，配图放在同级 `assets/`。个人随笔分区开启了 `showWhenEmpty`，项目设为公开且显示标题时，即使还没有文章也保留分区入口。隐藏或不发布的文章不会出现在分区和搜索中。私密随笔按上文说明放在 `private/essays/journal/`。
+个人随笔按「技术小结」「实践记录」「日常更新」的顺序展示。三个目录都启用了 `showWhenEmpty`，在公开且可列出的情况下，暂时没有随笔的目录也会显示。实践记录沿用 `journal` 路径，保留原有文章网址。私密随笔放在 `private/essays/` 下的对应目录中。
+
+课程名按不带声调的拼音与英文字母混合排序，分区页和阅读页共用同一份目录。课程内的笔记仍按更新时间从新到旧排列。
 
 1. 选取 `content/catalog.json` 里已有的分类与分组，如 `content/courses/hci/`。新增分组要同时建立对应目录。分组的 id 使用全站唯一的英文短名。
 2. 在该目录新建 `usability.md`，文件名使用小写英文、数字和连字符。中文标题在文档头填写。图片放进同级 `assets/`。

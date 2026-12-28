@@ -24,6 +24,7 @@ import {
   Boxes,
   ListChecks,
   ShieldCheck,
+  NotebookPen,
   Feather,
   Files,
   LockKeyhole,
@@ -51,6 +52,7 @@ const icons = {
   Boxes,
   ListChecks,
   ShieldCheck,
+  NotebookPen,
   Feather,
 }
 const sections = {
@@ -68,7 +70,10 @@ const labels = computed(
     },
 )
 const total = computed(() => props.category.groups.reduce((n, g) => n + g.notes.length, 0))
-const current = ref(props.category.groups[0]?.id)
+const firstGroup = computed(
+  () => props.category.groups.find((g) => g.notes.length)?.id ?? props.category.groups[0]?.id,
+)
+const current = ref(firstGroup.value)
 const list = ref()
 const scrolled = ref(false)
 const collapsed = ref(false)
@@ -99,7 +104,7 @@ function updateSection() {
       return
     }
     const above = groups.filter((g) => g.getBoundingClientRect().top <= start)
-    current.value = (above.at(-1) ?? groups[0]).id
+    current.value = above.at(-1)?.id ?? firstGroup.value
   })
 }
 onMounted(() => {
@@ -121,7 +126,7 @@ onUnmounted(() => {
     <header class="section-title">
       <div class="edition" lang="en">{{ labels.english }}</div>
       <h1>{{ category.name }}</h1>
-      <p v-if="total">
+      <p v-if="category.groups.length">
         <template v-if="category.groups.length > 1"
           >{{ category.groups.length }} {{ labels.unit }} <span>·</span>
         </template>
@@ -129,7 +134,7 @@ onUnmounted(() => {
       </p>
     </header>
 
-    <div v-if="!total" class="shelf-empty">
+    <div v-if="!category.groups.length" class="shelf-empty">
       <Feather aria-hidden="true" />
       <p>还没有公开的{{ labels.article }}。</p>
       <a :href="withBase('/')"><ArrowLeft />返回首页</a>
@@ -159,6 +164,7 @@ onUnmounted(() => {
             <i aria-hidden="true">{{ String(i + 1).padStart(2, '0') }}</i
             >{{ g.name }}
           </h2>
+          <p v-if="!g.notes.length" class="stack-empty">暂无{{ labels.article }}</p>
           <a class="note" v-for="n in g.notes" :key="n.id" :href="withBase(n.url)">
             <component :is="n.locked ? LockKeyhole : FileText" aria-hidden="true" />
             <span class="note-title">{{ n.title }}</span>

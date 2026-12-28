@@ -261,7 +261,7 @@ async function publish(dir) {
   const base = indexAt(before)
   const local = read(path.join(dir, 'archive.json'))
   verify(dir)
-  const { scopes, categories, sources } = plan()
+  const { scopes, categories, sources, catalog } = plan()
   check(equal(inventory(sources), local.files), '构建期间原稿已修改，请重新发布')
   guardScopes(base, scopes, selected.names)
   const withdrawn = selected.names.filter((name) => !local.notes[name])
@@ -276,12 +276,6 @@ async function publish(dir) {
       g.notes.filter((n) => n.locked).map((n) => ({ group: g.id, id: n.id, title: n.title })),
     ),
   )
-  const catalog = read('content/catalog.json')
-  for (const section of catalog)
-    if (!categories.some((c) => c.id === section.id)) {
-      const scope = scopes.find((s) => s.name === 'content/' + section.id + '/_project.yml')
-      if (scope?.policy.access !== 'public' || !scope.policy.listed) section.showWhenEmpty = false
-    }
   const code = api('repos/wonder-lan/wonderland/git/ref/heads/main').object.sha
   const site = { code, release: randomUUID(), catalog, locked }
   const prevTree = treeAt(before)

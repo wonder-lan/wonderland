@@ -1,6 +1,16 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { parse } from 'yaml'
+import { pinyin } from 'pinyin-pro'
+
+const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' })
+function orderCourses(groups) {
+  // Sort once at build time so every directory uses the same mixed Latin / Chinese order.
+  const names = new Map(
+    groups.map((g) => [g, pinyin(g.name || g.id, { toneType: 'none', separator: '' })]),
+  )
+  groups.sort((a, b) => collator.compare(names.get(a), names.get(b)))
+}
 
 const scopes = ['access', 'listed', 'keyRef', 'allowPublishOverride']
 export const keyPattern = /^[A-Z][A-Z0-9_]{0,47}$/
@@ -103,6 +113,7 @@ export function scan(root, override) {
       if (groups.has(group.id)) throw Error('分组标识重复 ' + group.id)
       groups.add(group.id)
     }
+    if (section.id === 'courses') orderCourses(section.groups)
   }
   // Keep private originals out of the code repository. The private tree has independent policies.
   for (const source of ['content', 'private']) {
