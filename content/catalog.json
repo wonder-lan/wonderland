@@ -104,6 +104,12 @@
         "name": "软件安全",
         "icon": "ShieldCheck",
         "color": "green"
+      },
+      {
+        "id": "distributed",
+        "name": "分布式计算系统",
+        "icon": "Network",
+        "color": "blue"
       }
     ],
     "showWhenEmpty": true
