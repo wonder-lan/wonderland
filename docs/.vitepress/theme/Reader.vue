@@ -55,6 +55,37 @@ const collapsed = ref(false),
   outline = ref(),
   active = ref(''),
   tocOpen = ref(false)
+const copyTimers = new Map()
+async function articleClick(event) {
+  const button = event.target.closest('.code-copy')
+  if (!button) return previewImage(event)
+  const code = button.closest('.code-frame').querySelector('pre code')
+  if (!code) return
+  try {
+    await navigator.clipboard.writeText(code.textContent)
+  } catch {
+    notify('无法访问剪贴板，请选中代码手动复制。')
+    return
+  }
+  if (!button.isConnected) return
+  clearTimeout(copyTimers.get(button))
+  button.classList.add('copied')
+  button.dataset.tip = button.ariaLabel = '已复制'
+  copyTimers.set(
+    button,
+    setTimeout(() => {
+      button.classList.remove('copied')
+      button.dataset.tip = button.ariaLabel = '复制代码'
+      copyTimers.delete(button)
+    }, 1800),
+  )
+}
+function changeWrap({ target }) {
+  if (target.matches('.code-wrap input')) {
+    target.dataset.tip = target.checked ? '关闭自动换行' : '启用自动换行'
+    scroll()
+  }
+}
 const viewer = ref()
 function previewImage(event) {
   const target = event.target
@@ -423,6 +454,7 @@ onUnmounted(() => {
   desktop.removeEventListener('change', closeDrawer)
   stop?.()
   clearInterval(poll)
+  for (const timer of copyTimers.values()) clearTimeout(timer)
   window.removeEventListener('focus', resume)
   document.removeEventListener('visibilitychange', resume)
   clearTimeout(clear)
@@ -537,10 +569,10 @@ onUnmounted(() => {
         </div>
         <article
           ref="article"
-          @click="previewImage"
+          @click="articleClick"
           @keydown="previewImage"
           @toggle.capture="scroll"
-          @change="scroll"
+          @change="changeWrap"
         >
           <div v-if="note.shared" v-html="note.html"></div>
           <Content v-else />

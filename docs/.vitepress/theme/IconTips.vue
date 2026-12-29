@@ -37,7 +37,9 @@ function present(event) {
         8,
         Math.min(center - width / 2, document.documentElement.clientWidth - width - 8),
       )
-      const above = box.bottom + height + 16 > innerHeight && box.top > height + 16
+      // Keep code visible while hovering over its toolbar.
+      const above =
+        box.top > height + 16 && (el.closest('.code-bar') || box.bottom + height + 16 > innerHeight)
       position.value = {
         left: left + 'px',
         top: (above ? box.top - height - 7 : box.bottom + 7) + 'px',
