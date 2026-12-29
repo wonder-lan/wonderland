@@ -10,7 +10,7 @@ export default defineConfig({
   srcDir: 'pages',
   title: 'wonderland',
   lang: 'zh-CN',
-  description: '课程笔记、论文阅读与实验记录',
+  description: '课程笔记、专题整理与个人随笔',
   appearance: true,
   scrollOffset: 106,
   markdown: {

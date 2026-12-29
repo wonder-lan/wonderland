@@ -19,7 +19,6 @@ body:has(.directory) {
   --selected: #1b494f;
   --on-selected: #f5fcf9;
   --accent: #437c80;
-  min-height: 100vh;
   background:
     radial-gradient(ellipse 70% 465px at 18% 0, var(--sky), transparent 98%),
     radial-gradient(ellipse 65% 425px at 95% 4%, var(--grass), transparent 98%), var(--bg);
@@ -68,7 +67,18 @@ body:has(.directory.scrolled) .site-header.browsing {
   right: 25%;
   border-radius: 1px;
 }
+/* Let the navigation take its natural height, including the second row on phones. */
+#app:has(> .directory) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
 .directory {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
   width: min(88%, 1110px);
   margin: 0 auto;
 }
@@ -126,6 +136,8 @@ body:has(.directory.scrolled) .site-header.browsing {
   margin-inline: 0.6em;
 }
 .shelf {
+  align-self: start;
+  width: 100%;
   display: grid;
   align-items: start;
   grid-template-columns: clamp(215px, 20vw, 252px) minmax(0, 1fr);

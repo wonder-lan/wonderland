@@ -57,7 +57,7 @@ const icons = {
 }
 const sections = {
   courses: { english: 'Course notes', index: '课程目录', unit: '门课程', article: '笔记' },
-  research: { english: 'Research', index: '科研目录', unit: '个分类', article: '小结' },
+  research: { english: 'Topics', index: '专题目录', unit: '个分类', article: '文章' },
   essays: { english: 'Essays', index: '随笔目录', unit: '个分类', article: '随笔' },
 }
 const labels = computed(
@@ -180,7 +180,7 @@ onUnmounted(() => {
         </section>
       </div>
     </div>
-    <footer v-if="total">
+    <footer>
       <a :href="withBase('/')" class="signature">wonderland</a>
       <a href="#top">回到顶部<ArrowUp aria-hidden="true" /></a>
     </footer>
