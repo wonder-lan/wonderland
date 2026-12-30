@@ -1,0 +1,266 @@
+/* Motion sits between the existing printed scene and its live, selectable menu. */
+.hero .flight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero .intro {
+  z-index: 1;
+  pointer-events: none;
+}
+.hero :is(.replay, .actions) {
+  pointer-events: auto;
+}
+.hero .movement {
+  position: absolute;
+  z-index: 2;
+  bottom: max(env(safe-area-inset-bottom), 3vh);
+  right: clamp(18px, 3vw, 54px);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid #f3fff08c;
+  color: #fcfff6;
+  background: #13383f40;
+  backdrop-filter: blur(6px);
+  transition: 0.2s;
+}
+.hero .movement:hover {
+  background: #123e4ac9;
+}
+.hero .movement svg {
+  width: 16px;
+  height: 16px;
+}
+.hero .replay {
+  font: inherit;
+  line-height: 1;
+  display: block;
+  letter-spacing: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  outline-offset: 10px;
+}
+.hero .replay:focus-visible {
+  outline: 2px dashed #fffde1;
+  border-radius: 16px;
+}
+.ink-line {
+  display: block;
+  position: relative;
+  white-space: nowrap;
+}
+.baseline {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  vertical-align: baseline;
+}
+.gathering .ink-line {
+  opacity: 0.055;
+}
+.hero .letters {
+  position: absolute;
+  pointer-events: none;
+}
+.hero.still *,
+.hero.still ::before,
+.hero.still ::after {
+  animation-play-state: paused !important;
+}
+.hero .lake-print {
+  --paint-width: max(100cqw, 150cqh);
+  --paint-height: max(100cqh, 66.66667cqw);
+  --hill-x: calc(18cqw - 0.026 * var(--paint-width));
+  --hill-y: calc(44cqh - 0.016 * var(--paint-height));
+}
+.hero.animated .lake-print::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-blend-mode: inherit;
+  background-position: calc(18% + 0.091 * var(--paint-width)) calc(44% - 0.01 * var(--paint-height));
+  mask-image:
+    radial-gradient(
+      ellipse calc(0.032 * var(--paint-width)) calc(0.058 * var(--paint-height)) at
+        calc(var(--hill-x) - 0.03 * var(--paint-width))
+        calc(var(--hill-y) - 0.039 * var(--paint-height)),
+      #000 63%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(0.06 * var(--paint-width)) calc(0.074 * var(--paint-height)) at var(--hill-x)
+        calc(var(--hill-y) + 0.014 * var(--paint-height)),
+      #000 65%,
+      transparent
+    ),
+    radial-gradient(
+      ellipse calc(0.048 * var(--paint-width)) calc(0.049 * var(--paint-height)) at
+        calc(var(--hill-x) + 0.027 * var(--paint-width))
+        calc(var(--hill-y) + 0.05 * var(--paint-height)),
+      #000 58%,
+      transparent
+    );
+}
+@container (max-aspect-ratio:1/1) {
+  .hero .lake-print {
+    --paint-width: max(100cqw, 50cqh);
+    --paint-height: max(100cqh, 200cqw);
+    --hill-x: calc(50cqw - 0.26 * var(--paint-width));
+    --hill-y: calc(35cqh - 0.127 * var(--paint-height));
+  }
+  .hero.animated .lake-print::after {
+    background-position: calc(50% - 0.27 * var(--paint-width)) 35%;
+    mask-image: radial-gradient(
+      ellipse calc(0.143 * var(--paint-width)) calc(0.084 * var(--paint-height)) at var(--hill-x)
+        var(--hill-y),
+      #000 0 77%,
+      transparent 100%
+    );
+  }
+}
+.hero::after {
+  pointer-events: none;
+}
+.hero .lake-light::before {
+  background:
+    radial-gradient(ellipse 28% 16% at 35% 41%, #0c314c56, transparent),
+    radial-gradient(ellipse 28% 21% at 73% 86%, #142f3e80, transparent);
+  animation: pass-shadow 12s ease-in-out -5s infinite alternate;
+}
+.hero .lake-light::after {
+  background:
+    radial-gradient(ellipse 18% 15% at 46% 75%, #fff8bd6e, transparent),
+    radial-gradient(ellipse 21% 15% at 67% 91%, #ffeb944c, transparent),
+    linear-gradient(
+      117deg,
+      transparent 30%,
+      #fff6c72d 33%,
+      #fff8ca4a 36%,
+      #ffe7af13 39%,
+      transparent 40%,
+      #fff5cb2e 42%,
+      #fffada0f 44%,
+      transparent 46%
+    );
+  animation: pass-sun 10s ease-in-out -3s infinite alternate;
+}
+.sun-wash {
+  position: absolute;
+  inset: -5% -14%;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse 30% 38% at 23% -5%, #fff3c5bd, #fae28c2b 57%, transparent 95%),
+    linear-gradient(
+      120deg,
+      transparent 47%,
+      #fff0b929 49%,
+      transparent 51%,
+      #fff2de32 55%,
+      transparent 59%
+    );
+  animation: sunlit 12s ease-in-out -7s infinite alternate;
+  mask-image: linear-gradient(#000 10%, #0002 44%, #000 87%);
+}
+.hero .ripples {
+  height: 22%;
+  width: 37%;
+  left: 4%;
+  top: 62%;
+}
+.hero .ripples i {
+  height: 2px;
+  filter: drop-shadow(0 0 2px #fffae9);
+}
+.dark .hero .lake-print {
+  background-color: #57778d;
+}
+.dark .hero::after {
+  background:
+    linear-gradient(
+      180deg,
+      #05142deb 0%,
+      #08244496 18%,
+      #2446623b 34%,
+      #09223645 52%,
+      #061e35aa 100%
+    ),
+    radial-gradient(ellipse 32% 19% at 67% 18%, #5a91bd77, transparent);
+}
+.dark .hero::before {
+  z-index: 0;
+  top: max(72px, 10%);
+  box-shadow: inset -9px -4px #fffbdc;
+  filter: drop-shadow(0 0 10px #fffcdd91) drop-shadow(0 0 34px #d4ebffa3);
+}
+.dark .hero .lake-light::before,
+.dark .hero .lake-light::after,
+.dark .sun-wash {
+  display: none;
+}
+.dark .hero .ripples {
+  opacity: 0.75;
+}
+.dark .hero .ripples i {
+  filter: drop-shadow(0 0 3px #d2f6ff);
+}
+.dark .site-header.landing .utility > :is(button, a) {
+  color: #f4f8ff;
+}
+@keyframes pass-shadow {
+  from {
+    transform: translate3d(-18%, 1%, 0);
+    opacity: 0.52;
+  }
+  to {
+    transform: translate3d(17%, -4%, 0);
+    opacity: 0.95;
+  }
+}
+@keyframes pass-sun {
+  0% {
+    transform: translate3d(-18%, 0, 0);
+    opacity: 0.6;
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(18%, 2%, 0);
+    opacity: 0.73;
+  }
+}
+@keyframes sunlit {
+  from {
+    transform: translate3d(14%, -2%, 0);
+    opacity: 0.65;
+  }
+  to {
+    transform: translate3d(-13%, 2%, 0);
+    opacity: 1;
+  }
+}
+@container (max-aspect-ratio:1/1) {
+  .hero .ripples {
+    left: 2%;
+    width: 34%;
+    top: 66%;
+    height: 14%;
+  }
+  .dark .hero::before {
+    width: 34px;
+    left: 18%;
+    top: 12%;
+  }
+}
+@media (max-height: 530px) {
+  .dark .hero::before {
+    left: 14%;
+    top: 13%;
+  }
+}

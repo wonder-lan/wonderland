@@ -3,6 +3,7 @@ import { useData, useRouter, withBase } from 'vitepress'
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import {
   Settings2,
+  ChartColumn,
   Search,
   Sun,
   Moon,
@@ -17,6 +18,7 @@ import { matches } from './search.js'
 import Account from './Account.vue'
 import { track } from './social.js'
 import Home from './Home.vue'
+import Archive from './Archive.vue'
 import SectionIndex from './SectionIndex.vue'
 import IconTips from './IconTips.vue'
 import Reader from './Reader.vue'
@@ -58,7 +60,9 @@ const directory = computed(
   () => !fm.value.noteId && !fm.value.shared && categories.find((c) => c.id === fm.value.section),
 )
 const reading = computed(() => !!(fm.value.noteId || fm.value.shared))
-const iconOnly = computed(() => !!(fm.value.home || directory.value || reading.value))
+const iconOnly = computed(
+  () => !!(fm.value.home || fm.value.archive || directory.value || reading.value),
+)
 const dialog = ref(),
   query = ref(''),
   input = ref(),
@@ -126,7 +130,7 @@ onUnmounted(() => window.removeEventListener('keydown', key))
 <template>
   <header
     class="site-header"
-    :class="{ landing: fm.home, browsing: directory || reading, reading }"
+    :class="{ landing: fm.home, browsing: fm.archive || directory || reading, reading }"
   >
     <div :class="fm.home ? 'cover-tools' : 'top'">
       <div v-if="!fm.home" class="site-brand">
@@ -155,6 +159,14 @@ onUnmounted(() => window.removeEventListener('keydown', key))
         >
       </nav>
       <div class="utility">
+        <a
+          class="icon writing-link"
+          :href="withBase(fm.archive ? '/' : '/archives/')"
+          :aria-label="fm.archive ? '返回主页' : '写作热力图'"
+          :data-tip="fm.archive ? '返回主页' : '写作热力图'"
+          :class="{ selected: fm.archive }"
+          ><ChartColumn aria-hidden="true"
+        /></a>
         <button
           class="finder"
           aria-label="搜索笔记"
@@ -187,7 +199,8 @@ onUnmounted(() => window.removeEventListener('keydown', key))
   </header>
   <Shared v-if="fm.shared" :key="token" :token="token" v-model:drawer="drawer" />
   <Reader v-else-if="active" :key="active.id" :note="active" v-model:drawer="drawer" />
-  <Home v-else-if="fm.home" />
+  <Home v-else-if="fm.home" :night="night" />
+  <Archive v-else-if="fm.archive" />
   <SectionIndex v-else-if="directory" :key="directory.id" :category="directory" />
   <main v-else class="shell missing">
     <h1>404</h1>
@@ -203,6 +216,7 @@ onUnmounted(() => window.removeEventListener('keydown', key))
         aria-label="搜索公开笔记"
         v-model="query"
         placeholder="搜索标题、章节或正文…"
+        @keydown.esc.prevent="dialog.close()"
         @keydown.down.prevent="move(1)"
         @keydown.up.prevent="move(-1)"
         @keydown.enter.prevent="!$event.isComposing && openResult(rows[selected])"

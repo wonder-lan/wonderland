@@ -197,6 +197,10 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
       files.set(path.join(pages, id, 'index.md'), page({ title: name, section: id }))
     }
   }
+  files.set(
+    path.join(pages, 'archives/index.md'),
+    page({ title: '写作足迹', section: 'archives', archive: true }),
+  )
   files.set(path.join(pages, 'index.md'), page({ title: '首页', home: true }))
   files.set(
     path.join(pages, 'read/index.md'),

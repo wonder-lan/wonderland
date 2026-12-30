@@ -10,6 +10,7 @@ export function catalogOf(categories, search) {
         catalog.set(n.id, { locked: !!n.locked, blocks: blocks.get(n.id) })
   }
   catalog.set('@home', { navigation: true })
+  catalog.set('@archives', { navigation: true })
   return catalog
 }
 function group(rows, user, owner) {

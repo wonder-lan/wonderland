@@ -13,9 +13,23 @@ const expected = new Set([
   'index.html',
   '404.html',
   'read/index.html',
+  'archives/index.html',
   ...catalog.map((c) => c.id + '/index.html'),
 ])
 const publicNotes = notes.filter((note) => !note.locked)
+const archive = fs.readFileSync(path.join(dist, 'archives/index.html'), 'utf8')
+assert.ok(archive.includes('写作足迹'), '缺少写作足迹页面')
+// The server-rendered archive shows only the most recent year's public notes.
+const latestYear = publicNotes
+  .map((n) => n.updated.slice(0, 4))
+  .sort()
+  .at(-1)
+for (const note of publicNotes) {
+  if (note.updated.startsWith(latestYear))
+    assert.ok(archive.includes('data-date="' + note.updated + '"'), '缺少归档日期 ' + note.updated)
+}
+for (const n of notes.filter((n) => n.locked))
+  assert.ok(!archive.includes(n.url), '归档泄露加密链接')
 const pdfs = new Set(publicNotes.flatMap((note) => (note.pdf ? [note.pdf.slice(1)] : [])))
 for (const pdf of pdfs) assert(fs.existsSync(path.join(dist, pdf)), '缺少配套 PDF ' + pdf)
 const search = read('search')
