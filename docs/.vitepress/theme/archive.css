@@ -1,21 +1,174 @@
+/* The two skies use the same half-strength hues, with different horizon heights.
+   Bind the gradient to the intro, so the archive stays on a quiet background. */
+body:has(.archive) {
+  --dawn-saturation: 0.5;
+  --sky-height: clamp(490px, 46vw, 656px);
+  --east: 30%;
+  --bg: hsl(30 calc(80% * var(--dawn-saturation)) 99%);
+  --ink: hsl(213 calc(70% * var(--dawn-saturation)) 21%);
+  --text: hsl(214 calc(52% * var(--dawn-saturation)) 24%);
+  --muted: hsl(217 calc(29% * var(--dawn-saturation)) 40%);
+  --brand: hsl(212 calc(84% * var(--dawn-saturation)) 30%);
+  --accent: hsl(15 calc(78% * var(--dawn-saturation)) 43%);
+  --highlight: hsl(21 calc(98% * var(--dawn-saturation)) 87%);
+  --card: rgb(255 255 255 / 70%);
+  --square: hsl(24 calc(52% * var(--dawn-saturation)) 93%);
+  --low: hsl(30 calc(100% * var(--dawn-saturation)) 78%);
+  --mid: hsl(12 calc(100% * var(--dawn-saturation)) 68%);
+  --high: hsl(356 calc(64% * var(--dawn-saturation)) 53%);
+  --peak: hsl(214 calc(73% * var(--dawn-saturation)) 32%);
+  --sunlight: #fff4cf;
+  --morning: 42%;
+  --page-wash:
+    radial-gradient(
+      ellipse 40% 59% at var(--east) var(--morning),
+      #fffef8 0%,
+      #fffbef 15%,
+      color-mix(in srgb, var(--sunlight) 68%, transparent) 36%,
+      rgb(255 248 227 / 22%) 62%,
+      transparent 90%
+    ),
+    radial-gradient(ellipse 58% 37% at 48% 67%, rgb(255 226 193 / 58%), transparent 87%),
+    radial-gradient(ellipse 43% 39% at 93% 64%, rgb(255 211 208 / 45%), transparent 90%),
+    radial-gradient(ellipse 42% 38% at 65% 22%, rgb(255 255 255 / 60%), transparent),
+    linear-gradient(
+      to bottom,
+      hsl(207 calc(100% * var(--dawn-saturation)) 85%),
+      hsl(202 calc(87% * var(--dawn-saturation)) 93%) 21%,
+      hsl(42 calc(98% * var(--dawn-saturation)) 96%) 41%,
+      hsl(27 calc(100% * var(--dawn-saturation)) 93%) 59%,
+      hsl(16 calc(92% * var(--dawn-saturation)) 94%) 74%,
+      var(--bg) 100%
+    );
+}
+.dark body:has(.archive) {
+  --bg: hsl(216 calc(82% * var(--dawn-saturation)) 11%);
+  --paper: hsl(215 calc(62% * var(--dawn-saturation)) 17%);
+  --ink: hsl(31 calc(91% * var(--dawn-saturation)) 96%);
+  --text: hsl(210 calc(78% * var(--dawn-saturation)) 93%);
+  --muted: hsl(212 calc(64% * var(--dawn-saturation)) 78%);
+  --brand: hsl(30 calc(100% * var(--dawn-saturation)) 84%);
+  --accent: hsl(18 calc(100% * var(--dawn-saturation)) 76%);
+  --highlight: hsl(17 calc(53% * var(--dawn-saturation)) 32%);
+  --card: hsl(215 calc(61% * var(--dawn-saturation)) 16% / 0.82);
+  --square: hsl(213 calc(56% * var(--dawn-saturation)) 24%);
+  --low: hsl(210 calc(66% * var(--dawn-saturation)) 48%);
+  --mid: hsl(7 calc(72% * var(--dawn-saturation)) 65%);
+  --high: hsl(20 calc(96% * var(--dawn-saturation)) 73%);
+  --peak: hsl(35 calc(100% * var(--dawn-saturation)) 85%);
+  --zenith: hsl(218 calc(98% * var(--dawn-saturation)) 12%);
+  --upper-sky: hsl(216 calc(99% * var(--dawn-saturation)) 16%);
+  --sunlight: hsl(32 calc(100% * var(--dawn-saturation)) 74% / 0.55);
+  /* Leave the brightest part of the sky in the space below the last line. */
+  --horizon-space: calc(clamp(48px, 7vw, 104px) + 12px);
+  --archive-top: calc(100% - 60px);
+  --horizon: calc(var(--archive-top) - 0.5 * var(--horizon-space));
+  --page-wash:
+    radial-gradient(
+      ellipse 49% calc(0.51 * var(--horizon-space)) at var(--east) var(--horizon),
+      var(--sunlight),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 87% calc(0.72 * var(--horizon-space)) at var(--east) var(--horizon),
+      hsl(16 calc(100% * var(--dawn-saturation)) 62% / 0.8),
+      transparent
+    ),
+    linear-gradient(
+      to bottom,
+      var(--upper-sky),
+      hsl(213 calc(90% * var(--dawn-saturation)) 23%) 30%,
+      hsl(211 calc(73% * var(--dawn-saturation)) 31%)
+        calc(var(--archive-top) - 1.24 * var(--horizon-space)),
+      hsl(211 calc(59% * var(--dawn-saturation)) 35%)
+        calc(var(--archive-top) - 0.95 * var(--horizon-space)),
+      hsl(211 calc(38% * var(--dawn-saturation)) 42%)
+        calc(var(--archive-top) - 0.74 * var(--horizon-space)),
+      hsl(5 calc(24% * var(--dawn-saturation)) 46%) var(--horizon),
+      hsl(347 calc(17% * var(--dawn-saturation)) 36%)
+        calc(var(--archive-top) - 0.33 * var(--horizon-space)),
+      hsl(216 calc(45% * var(--dawn-saturation)) 21%) var(--archive-top),
+      var(--bg)
+    );
+}
+body:has(.archive)::before {
+  position: absolute;
+  height: var(--sky-height);
+  bottom: auto;
+}
+.site-header.browsing[data-section='about'] {
+  background-size: 100% var(--sky-height);
+}
+html:not(.dark) body:has(.archive:not(.scrolled)) .site-header[data-section='about'] {
+  background: transparent;
+}
+html:not(.dark) .site-header[data-section='about'] .utility a.about-link[aria-current] {
+  background: rgb(255 255 255 / 55%);
+}
+.dark body:has(.archive)::before {
+  display: none;
+}
+.dark .site-header.browsing[data-section='about'] {
+  background: linear-gradient(var(--zenith), var(--upper-sky));
+}
+.dark .archive .profile {
+  position: relative;
+}
+.dark .archive .profile::before {
+  content: '';
+  position: absolute;
+  inset-block: 0 -72px;
+  width: 100vw;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: -1;
+  background: var(--page-wash);
+}
+.dark
+  .site-header[data-section='about']
+  .top
+  :is(.wordmark, nav a, .utility > button, .utility > .admin-link) {
+  color: #f8f9fc;
+}
+.dark
+  .site-header[data-section='about']
+  .top
+  :is(.wordmark, nav a, .utility > button, .utility > .admin-link):hover {
+  color: #ffe2c5;
+}
+.dark .site-header[data-section='about'] .top :is(a, button):focus-visible {
+  outline-color: #fff3df;
+}
+.dark .site-header[data-section='about'] .wordmark img {
+  filter: drop-shadow(0 0 1px #ffecd9a1);
+}
 .archive {
   width: min(90%, 1030px);
-  --square: #efe8e0;
-  --low: #edc2a3;
-  --mid: #df9272;
-  --high: #be644c;
-  --peak: #823d32;
-  --card: #fffefaad;
   --grid-gap: clamp(2px, 0.25vw, 4px);
 }
-.dark .archive {
-  --square: #493832;
-  --low: #835347;
-  --mid: #b77359;
-  --high: #eda883;
-  --peak: #ffdfae;
-  --card: #302520cc;
+.archive .portrait {
+  background: radial-gradient(circle, rgb(255 248 231 / 54%), transparent 73%);
+  outline-color: color-mix(in srgb, var(--brand) 35%, transparent);
 }
+.dark .archive .portrait {
+  background: radial-gradient(circle, rgb(241 223 201 / 26%), transparent 73%);
+}
+.dark .archive .portrait img {
+  filter: drop-shadow(0 0 0.7px #ffe5c576);
+}
+@media (max-width: 720px) {
+  body:has(.archive) {
+    --sky-height: 452px;
+    --east: 73%;
+    --morning: 37%;
+  }
+  .dark body:has(.archive) {
+    --horizon-space: 56px;
+    --east: 56%;
+  }
+}
+
 .profile {
   display: flex;
   gap: clamp(44px, 9.5vw, 136px);

@@ -103,17 +103,15 @@ body {
 @media (min-width: 981px) {
   .site-header .utility a.about-link {
     width: auto;
-    height: 34px;
-    padding: 0 12px;
-    border-radius: 25px;
+    height: var(--pill-height);
+    padding: 0 var(--pill-inset);
+    border-radius: var(--pill-radius);
     margin-right: 5px;
-    border: 1px solid var(--glass-edge);
+    border: var(--pill-border);
     background: var(--glass);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
-    box-shadow:
-      inset 0 1px #fff2,
-      0 2px 8px #11284008;
+    -webkit-backdrop-filter: var(--pill-blur);
+    backdrop-filter: var(--pill-blur);
+    box-shadow: var(--pill-shadow);
   }
 }
 .site-header .utility a.about-link[aria-current] {

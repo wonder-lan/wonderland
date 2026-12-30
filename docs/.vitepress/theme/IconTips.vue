@@ -53,9 +53,6 @@ function present(event) {
       position.value = {
         left: left + 'px',
         top: Math.max(8, Math.min(top, maxTop)) + 'px',
-        '--pointer': Math.max(12, Math.min(width - 12, center - left)) + 'px',
-        '--rotation': above ? '225deg' : '45deg',
-        '--edge': above ? '100%' : '0%',
       }
     },
     keyboard || isDay ? 0 : 270,
@@ -114,10 +111,6 @@ onUnmounted(() => {
 </template>
 <style>
 .icon-tip {
-  --tip-bg: #e9f4fa;
-  --tip-line: #b8d1df;
-  --tip-ink: #1c4153;
-  --tip-shadow: #10344e21;
   position: fixed;
   z-index: 30;
   display: flex;
@@ -127,40 +120,6 @@ onUnmounted(() => {
   max-width: calc(100vw - 16px);
   overflow-wrap: anywhere;
   pointer-events: none;
-  padding: 8px 13px;
-  color: var(--tip-ink);
-  background: var(--tip-bg);
-  border: 1px solid var(--tip-line);
-  border-radius: 11px;
-  box-shadow: 0 4px 16px var(--tip-shadow);
-  font:
-    520 13px/1.5 var(--display),
-    'PingFang SC',
-    'Microsoft YaHei',
-    'Noto Sans CJK SC',
-    sans-serif;
-  letter-spacing: 0.03em;
-}
-.dark .icon-tip {
-  --tip-bg: #1c3749;
-  --tip-line: #48697c;
-  --tip-ink: #e3f2fa;
-  --tip-shadow: #04131f4d;
-}
-.icon-tip::before {
-  position: absolute;
-  content: '';
-  width: 8px;
-  height: 8px;
-  left: var(--pointer);
-  top: var(--edge);
-  background: var(--tip-bg);
-  border-top: 1px solid var(--tip-line);
-  border-left: 1px solid var(--tip-line);
-  transform: translate(-50%, -50%) rotate(var(--rotation));
-}
-.icon-tip kbd {
-  color: color-mix(in srgb, var(--tip-ink) 78%, var(--tip-bg));
 }
 @media (prefers-reduced-motion: no-preference) {
   .icon-tip:not(.date-tip) {

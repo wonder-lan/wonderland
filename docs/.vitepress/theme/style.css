@@ -1298,31 +1298,120 @@ dialog::backdrop,
   border-top: 1px solid var(--border);
   padding: 13px 22px;
 }
+/* The text selection, quote and saved annotation all use the current section. */
+body:has(.reader) {
+  --annotation-line: color-mix(in srgb, var(--brand) 64%, var(--paper));
+  --annotation-wash: var(--highlight);
+  /* A tighter blur keeps the previous line from showing at the pill's edge. */
+  --pill-blur: blur(3px);
+}
+
+/* The desktop About me button and all short floating hints share the same shell. */
+body {
+  --pill-height: 34px;
+  --pill-inset: 12px;
+  --pill-radius: 25px;
+  --pill-border: 1px solid var(--glass-edge);
+  --pill-shadow: inset 0 1px #fff2, 0 2px 8px #11284008;
+  --pill-blur: blur(12px);
+  --frost-text: color-mix(in srgb, var(--ink) 76%, var(--brand));
+  --frost-glint: #ffffffdc;
+  --frost-shadow: color-mix(in srgb, var(--ink) 12%, transparent);
+}
+.dark body {
+  --frost-glint: #ffffff28;
+  --frost-shadow: #0003;
+}
+:is(.icon-tip, .floating, .notice, .discussion, .search-dialog, .account, .group-dialog) {
+  --frost-base: color-mix(in srgb, var(--brand) var(--tint-strength, 14%), var(--paper));
+  --frost-fill: var(--frost-base);
+  color: var(--frost-text);
+  background:
+    linear-gradient(165deg, var(--frost-sheen, transparent), transparent 68%), var(--frost-fill);
+  border: var(--pill-border);
+  border-radius: var(--pill-radius);
+  box-shadow: var(--pill-shadow);
+}
+:is(.icon-tip, .floating, .notice) {
+  /* A hint can be teleported into a modal. Keep the same tint and blur there. */
+  --tint-strength: 14%;
+  --frost-density: 68%;
+  --frost-blur: var(--pill-blur);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--pill-height);
+  padding: 0 var(--pill-inset);
+  font:
+    500 13px/1.2 var(--display),
+    'PingFang SC',
+    'Microsoft YaHei',
+    'Noto Sans CJK SC',
+    sans-serif;
+}
+:is(.discussion, .search-dialog, .account, .group-dialog) {
+  --tint-strength: 4%;
+  --frost-density: 87%;
+  --frost-blur: blur(16px) saturate(125%);
+  color: var(--ink);
+  box-shadow:
+    inset 0 1px 0 var(--frost-glint),
+    0 14px 55px var(--frost-shadow);
+}
+:is(.discussion, .search-dialog, .account, .group-dialog)::backdrop {
+  background: rgb(20 25 34 / 30%);
+}
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    :is(.icon-tip, .floating, .notice, .discussion, .search-dialog, .account, .group-dialog) {
+      --frost-fill: color-mix(in srgb, var(--frost-base) var(--frost-density, 68%), transparent);
+      --frost-sheen: color-mix(in srgb, var(--frost-glint) 40%, transparent);
+      -webkit-backdrop-filter: var(--frost-blur, var(--pill-blur));
+      backdrop-filter: var(--frost-blur, var(--pill-blur));
+    }
+    .dark :is(.icon-tip, .floating, .notice) {
+      --frost-density: 80%;
+    }
+  }
+}
 .floating,
 .notice {
   position: fixed;
   z-index: 10;
   transform: translateX(-50%);
-  box-shadow: 0 4px 24px #12303129;
+  max-width: calc(100vw - 24px);
 }
 .floating {
-  background: #105852;
-  gap: 7px;
-  padding: 9px 14px;
+  gap: 3px;
 }
-.floating:hover {
-  transform: translateX(-50%);
+.floating svg {
+  width: 16px;
+  height: 16px;
+  color: var(--brand);
+}
+.floating:is(:hover, :focus-visible) {
+  --tint-strength: 21%;
+  color: var(--ink);
+}
+.floating:active {
+  --tint-strength: 26%;
 }
 .notice {
-  bottom: 28px;
+  bottom: calc(28px + env(safe-area-inset-bottom));
   left: 50%;
-  padding: 11px 20px;
-  border-radius: 12px;
-  background: var(--ink);
-  color: var(--bg);
-  min-width: 210px;
+  width: max-content;
   text-align: center;
+  text-wrap: balance;
+  padding-block: 7px;
+  line-height: 18px;
 }
+@media (max-width: 580px) {
+  .notice {
+    bottom: calc(82px + env(safe-area-inset-bottom));
+    max-width: 88vw;
+  }
+}
+
 .discussion {
   width: min(480px, 92vw);
 }

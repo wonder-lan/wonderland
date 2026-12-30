@@ -17,106 +17,88 @@ body:has(.directory, .reader, .share-page) {
   font-size: 13px;
 }
 
+/* Keep the section hue in the marks and text, with translucent tints behind them. */
 body:has(.directory, .reader, .share-page) {
-  --ink: #192f34;
-  --text: #304746;
-  --muted: #566e69;
-  --brand: #296667;
-  --accent: #437c80;
-  --wash-a: #bfd6768a;
-  --wash-b: #9ed9cd75;
-  --wash-c: #e4f18a88;
+  --bg: #f9fcfa;
+  --ink: #21373a;
+  --text: #344c4c;
+  --muted: #576f6e;
+  --brand: #386c6b;
+  --accent: #568b8c;
+  --leaf: #85aa89;
+  --highlight: #daeee5;
+  --wash-a: #b7d4ac47;
+  --wash-b: #91cec840;
+  --wash-c: #d1e2a749;
 }
 .dark body:has(.directory, .reader, .share-page) {
-  --ink: #edf8f5;
-  --text: #d7eae8;
-  --muted: #a4c0bb;
-  --brand: #a0dad3;
-  --accent: #8fc4c6;
-  --wash-a: #59733344;
-  --wash-b: #1b73784d;
-  --wash-c: #77974733;
+  --bg: #142124;
+  --paper: #1b3033;
+  --ink: #edf7f5;
+  --text: #d7eae7;
+  --muted: #a8c2bd;
+  --brand: #a1d6d1;
+  --accent: #91c5c4;
+  --leaf: #abd1ae;
+  --highlight: #34524e;
+  --wash-a: #567f6130;
+  --wash-b: #367f812e;
+  --wash-c: #7e975a28;
 }
 body:has(.site-header[data-section='research']) {
-  --bg: #f8fafd;
-  --ink: #252f4b;
-  --text: #3a4663;
-  --muted: #58647f;
-  --brand: #475f91;
-  --accent: #637aaf;
-  --leaf: #9085be;
-  --highlight: #dce8fc;
-  --wash-a: #aab9ea89;
-  --wash-b: #95cfe875;
-  --wash-c: #c4b6ef8c;
+  --bg: #f9fafd;
+  --ink: #28324b;
+  --text: #3c4861;
+  --muted: #5c6881;
+  --brand: #52688e;
+  --accent: #7084ae;
+  --leaf: #9185b9;
+  --highlight: #e1e9f8;
+  --wash-a: #afbee047;
+  --wash-b: #abd0e540;
+  --wash-c: #c1b9e34a;
 }
 .dark body:has(.site-header[data-section='research']) {
-  --bg: #141b2b;
-  --paper: #1b263b;
-  --ink: #eff3ff;
-  --text: #d8e3f5;
-  --muted: #acb9d6;
-  --brand: #b3c9ff;
-  --accent: #a1b7ea;
-  --leaf: #c6acef;
-  --highlight: #364a6c;
-  --wash-a: #6059a255;
-  --wash-b: #316c9b60;
-  --wash-c: #7863ac52;
+  --bg: #171c28;
+  --paper: #202838;
+  --ink: #eef2fc;
+  --text: #d9e2f0;
+  --muted: #adb9d1;
+  --brand: #b4c8ee;
+  --accent: #9fb6df;
+  --leaf: #c0b4e4;
+  --highlight: #36475e;
+  --wash-a: #635f932f;
+  --wash-b: #46739830;
+  --wash-c: #77699c2b;
 }
 body:has(.site-header[data-section='essays']) {
-  --bg: #fffbf9;
-  --ink: #482e3a;
-  --text: #583d48;
-  --muted: #775664;
-  --brand: #944c62;
-  --accent: #ae6579;
-  --leaf: #d38a66;
-  --highlight: #ffe3d2;
-  --wash-a: #f0ad997a;
-  --wash-b: #edaec878;
-  --wash-c: #ffd69c94;
+  --bg: #fefbf9;
+  --ink: #47343d;
+  --text: #57424c;
+  --muted: #765b67;
+  --brand: #895667;
+  --accent: #a96f82;
+  --leaf: #cb927d;
+  --highlight: #f7e5de;
+  --wash-a: #e6afa13f;
+  --wash-b: #e3b2c43c;
+  --wash-c: #f3cda949;
 }
 .dark body:has(.site-header[data-section='essays']) {
-  --bg: #261c23;
-  --paper: #33252d;
-  --ink: #fff1ed;
-  --text: #f3e0de;
-  --muted: #dfbabe;
-  --brand: #ffb5bf;
-  --accent: #e09daa;
-  --leaf: #f3c09f;
-  --highlight: #6b3843;
-  --wash-a: #ae5b4850;
-  --wash-b: #a7477248;
-  --wash-c: #a5733b4d;
+  --bg: #221d22;
+  --paper: #30272e;
+  --ink: #fff2ef;
+  --text: #f0e1df;
+  --muted: #d9bfc1;
+  --brand: #edb5c1;
+  --accent: #d69eae;
+  --leaf: #e4b69f;
+  --highlight: #5d3b44;
+  --wash-a: #9e665b2a;
+  --wash-b: #9b567327;
+  --wash-c: #98704c2a;
 }
-body:has(.archive) {
-  --bg: #fffdf8;
-  --ink: #442e24;
-  --text: #553f33;
-  --muted: #71594a;
-  --brand: #884332;
-  --accent: #9d5a43;
-  --highlight: #ffedc5;
-  --wash-a: #e7b37573;
-  --wash-b: #95d2c467;
-  --wash-c: #ffde8b8c;
-}
-.dark body:has(.archive) {
-  --bg: #241e1a;
-  --paper: #312622;
-  --ink: #fff1e1;
-  --text: #eddccb;
-  --muted: #cfb7a5;
-  --brand: #edb497;
-  --accent: #d29d80;
-  --highlight: #604339;
-  --wash-a: #96513155;
-  --wash-b: #3f796e4d;
-  --wash-c: #be85343d;
-}
-
 /* Paint the same viewport-sized light bands behind both the page and sticky header. */
 body:has(.directory, .reader, .share-page) {
   --selected: var(--brand);
@@ -217,10 +199,6 @@ body:has(.directory.scrolled) .site-header.browsing {
   width: min(88%, 1110px);
   margin: 0 auto;
 }
-.section-title {
-  padding: clamp(36px, 3.75vw, 62px) 0 clamp(46px, 4vw, 72px);
-  text-align: center;
-}
 .edition {
   color: var(--brand);
   display: flex;
@@ -238,38 +216,6 @@ body:has(.directory.scrolled) .site-header.browsing {
   width: 37px;
   background: currentColor;
   opacity: 0.55;
-}
-.section-title h1 {
-  position: relative;
-  width: fit-content;
-  font: 650 clamp(36px, 3.4vw, 46px) / 1.26 var(--display);
-  letter-spacing: 0.02em;
-  padding-left: 0.02em;
-  margin: 14px auto;
-}
-.section-title h1 img {
-  position: absolute;
-  width: 1.35em;
-  right: calc(100% + 0.26em);
-  top: 0;
-  transform: rotate(-8deg);
-}
-.section-title .section-description {
-  font: 430 14px/1.6 var(--display);
-  color: var(--text);
-  letter-spacing: 0.02em;
-  margin: 0 0 5px;
-}
-.section-title h1::after {
-  content: '';
-  position: absolute;
-  left: 100%;
-  top: 0;
-  width: 0.58em;
-  aspect-ratio: 90/80;
-  transform: rotate(7deg);
-  mask: url('./art/sparks.svg') center / contain no-repeat;
-  background: var(--accent);
 }
 .shelf {
   align-self: start;
@@ -586,9 +532,6 @@ body:has(.directory.scrolled) .site-header.browsing {
     gap: 2px;
     overscroll-behavior: contain;
   }
-  .section-title {
-    padding: 30px 0 18px;
-  }
   .browsing .top {
     grid-template-columns: auto auto auto;
   }
@@ -638,10 +581,6 @@ body:has(.directory.scrolled) .site-header.browsing {
   .directory {
     width: 90%;
   }
-  .section-title h1 {
-    font-size: clamp(27px, 7.7vw, 32px);
-    margin: 10px auto;
-  }
   .edition {
     font-size: 10px;
   }
@@ -681,15 +620,6 @@ body:has(.directory.scrolled) .site-header.browsing {
     margin-top: 45px;
   }
 }
-@media (max-width: 510px) {
-  .section-title h1 img {
-    width: 1.05em;
-    top: 0.15em;
-  }
-  .section-title .section-description {
-    font-size: 14px;
-  }
-}
 @media (max-width: 380px) {
   .reading .top .wordmark {
     font-size: 22px;
@@ -712,5 +642,171 @@ body:has(.directory.scrolled) .site-header.browsing {
 @media (prefers-reduced-motion: reduce) {
   .directory * {
     transition: none;
+  }
+}
+
+/* Keep the text anchors in place as the illustration changes sections. */
+.browsing .top nav.section-tabs {
+  --icon: 39px;
+  --star: 20px;
+  --lift: 27px;
+  --selected-size: 22px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  width: clamp(444px, 35vw, 496px);
+  height: 56px;
+  font-size: 18px;
+  white-space: nowrap;
+  transform: translateY(var(--lift));
+}
+.browsing .section-tabs a {
+  justify-content: center;
+  letter-spacing: 0.035em;
+}
+.browsing .section-tabs a.active {
+  --balance: calc((var(--icon) - var(--star)) / 2 + 0.11em);
+  z-index: 1;
+  font-weight: 650;
+  font-size: var(--selected-size);
+}
+.browsing .section-tabs .tab-title {
+  position: relative;
+  left: var(--balance, 0px);
+  line-height: 1.4;
+}
+.section-tabs .tab-title .section-emblem {
+  position: absolute;
+  width: var(--icon);
+  height: auto;
+  right: calc(100% + 0.33em);
+  top: 50%;
+  transform: translateY(-52%) rotate(-8deg);
+}
+.section-tabs .active .tab-title::after {
+  content: '';
+  position: absolute;
+  width: var(--star);
+  aspect-ratio: 90 / 80;
+  top: -0.15em;
+  left: calc(100% + 0.11em);
+  background: var(--accent);
+  mask: url('./art/sparks.svg') center / contain no-repeat;
+  transform: rotate(7deg);
+}
+.browsing .top nav.section-tabs a.active::after {
+  height: 2px;
+  width: 1.4em;
+  bottom: 2px;
+  left: calc(50% + var(--balance));
+  right: auto;
+  transform: translateX(-50%);
+  border-radius: 2px;
+}
+.section-caption.edition {
+  padding: clamp(37px, 3.4vw, 56px) 0 clamp(36px, 3.5vw, 55px);
+  font: 490 15px/1.6 var(--display);
+  letter-spacing: 0.075em;
+  text-transform: none;
+  gap: 16px;
+}
+.edition.section-caption::before,
+.edition.section-caption::after {
+  width: 44px;
+  opacity: 0.5;
+}
+@media (min-width: 768px) {
+  body:has(.directory.scrolled) .browsing .top nav.section-tabs {
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .browsing .top nav.section-tabs {
+    transition: transform 0.25s cubic-bezier(0.2, 0.72, 0.23, 1);
+  }
+  .section-tabs .active .tab-title .section-emblem,
+  .section-tabs .active .tab-title::after {
+    animation: seal-in 0.25s ease-out;
+  }
+  @keyframes seal-in {
+    from {
+      opacity: 0.12;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+}
+@media (max-width: 1050px) {
+  .browsing .top nav.section-tabs {
+    width: 380px;
+    --icon: 34px;
+    --star: 18px;
+    --lift: 23px;
+    --selected-size: 20px;
+    font-size: 17px;
+  }
+}
+@media (min-width: 768px) and (max-width: 870px) {
+  .browsing .top:has(.section-tabs) {
+    grid-template-columns: 1fr auto 1fr;
+    gap: 4px;
+  }
+  .browsing .top nav.section-tabs {
+    width: min(calc(92vw - 345px), 374px);
+    --icon: 29px;
+    --star: 16px;
+    --lift: 21px;
+    --selected-size: 18px;
+    font-size: 16px;
+  }
+}
+@media (max-width: 767px) {
+  .browsing .top:has(.section-tabs) {
+    display: flex;
+    justify-content: space-between;
+    height: auto;
+    flex-wrap: wrap;
+    gap: 0;
+    padding-top: 8px;
+  }
+  .browsing .top nav.section-tabs {
+    order: 3;
+    width: min(100%, 420px);
+    margin: 12px auto 0;
+    height: 54px;
+    --icon: clamp(21px, 6.9vw, 30px);
+    --star: clamp(12px, 3.7vw, 16px);
+    --lift: 0px;
+    --selected-size: clamp(15.5px, 4.55vw, 19px);
+    font-size: clamp(14.5px, 4vw, 16.5px);
+  }
+  .browsing .section-tabs a {
+    letter-spacing: 0.01em;
+  }
+  .section-tabs .tab-title .section-emblem {
+    right: calc(100% + 0.17em);
+  }
+  .section-tabs .active .tab-title::after {
+    left: 100%;
+  }
+  .browsing .section-tabs a.active {
+    --balance: calc((var(--icon) - var(--star)) / 2 + 0.085em);
+  }
+  .browsing .top nav.section-tabs a.active::after {
+    bottom: 4px;
+  }
+  .section-caption.edition {
+    gap: 12px;
+    font-size: 13px;
+    padding: 18px 0 30px;
+  }
+  .edition.section-caption::before,
+  .edition.section-caption::after {
+    width: 30px;
+  }
+  .section-caption ~ .shelf .stack,
+  .section-caption ~ .shelf .old-group {
+    scroll-margin-top: 134px;
   }
 }

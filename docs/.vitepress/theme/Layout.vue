@@ -14,6 +14,7 @@ import IconTips from './IconTips.vue'
 import Reader from './Reader.vue'
 import Shared from './Shared.vue'
 import planet from './art/b612.svg'
+import SectionIcon from './SectionIcon.vue'
 
 const { frontmatter: fm, isDark, page } = useData()
 const router = useRouter()
@@ -102,15 +103,20 @@ onUnmounted(() => window.removeEventListener('keydown', key))
           ><img :src="planet" alt="" />wonderland</a
         >
       </div>
-      <nav v-if="!fm.home" aria-label="主导航">
+      <nav v-if="!fm.home" aria-label="主导航" :class="{ 'section-tabs': directory }">
         <a
           v-for="c in categories"
           :key="c.id"
           :href="withBase('/' + c.id + '/')"
           :class="{ active: section === c.id }"
           :aria-current="section === c.id ? 'page' : undefined"
-          >{{ c.name }}</a
         >
+          <span v-if="directory" class="tab-title">
+            <SectionIcon v-if="section === c.id" :section="c.id" />
+            {{ c.name }}
+          </span>
+          <template v-else>{{ c.name }}</template>
+        </a>
       </nav>
       <div class="utility">
         <a

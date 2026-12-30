@@ -93,7 +93,7 @@ export function choose(root) {
   return {
     thread: { id: crypto.randomUUID(), block: block.id, start, quote, messages: [] },
     style: {
-      top: Math.max(64, box.top - 50) + 'px',
+      top: `max(64px, calc(${box.top}px - var(--pill-height) - 8px))`,
       left: Math.min(innerWidth - 80, Math.max(80, box.x + box.width / 2)) + 'px',
     },
   }

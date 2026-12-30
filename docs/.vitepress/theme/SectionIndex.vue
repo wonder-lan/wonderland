@@ -1,9 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { withBase } from 'vitepress'
-import courseArt from './art/courses.svg'
-import researchArt from './art/research.svg'
-import essayArt from './art/essays.svg'
 import DirectoryToggle from './DirectoryToggle.vue'
 import {
   ArrowUpRight,
@@ -62,24 +59,13 @@ const icons = {
   Feather,
 }
 const sections = {
-  courses: {
-    art: courseArt,
-    english: 'Course notes',
-    index: '课程目录',
-    article: '笔记',
-  },
-  research: {
-    art: researchArt,
-    english: 'Topics',
-    index: '专题目录',
-    article: '文章',
-  },
-  essays: { art: essayArt, english: 'Essays', index: '随笔目录', article: '随笔' },
+  courses: { index: '课程目录', article: '笔记' },
+  research: { index: '专题目录', article: '文章' },
+  essays: { index: '随笔目录', article: '随笔' },
 }
 const labels = computed(
   () =>
     sections[props.category.id] ?? {
-      english: props.category.id,
       index: '目录',
       article: '文章',
     },
@@ -145,12 +131,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <main id="top" class="directory" :class="{ scrolled }">
-    <header class="section-title">
-      <div class="edition" lang="en">{{ labels.english }}</div>
-      <h1><img v-if="labels.art" :src="labels.art" alt="" />{{ category.name }}</h1>
-      <p v-if="category.description" class="section-description">{{ category.description }}</p>
-    </header>
+  <main id="top" class="directory" :class="{ scrolled }" :aria-label="category.name">
+    <h1 class="edition section-caption">
+      {{ category.description || category.name }}
+    </h1>
 
     <div v-if="!category.groups.length" class="shelf-empty">
       <Feather aria-hidden="true" />

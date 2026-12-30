@@ -681,7 +681,7 @@ onUnmounted(() => {
   </div>
   <button
     v-if="floater"
-    class="floating primary"
+    class="floating"
     :style="floater.style"
     @pointerdown.prevent
     @click="show(floater.thread)"
