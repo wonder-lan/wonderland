@@ -374,8 +374,6 @@ article kbd {
 .thread-list {
   overflow-x: hidden;
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--muted) 45%, transparent) transparent;
 }
 .tree {
   max-height: var(--sidebar-space);
@@ -448,8 +446,19 @@ article kbd {
 .rail .outline,
 .thread-list {
   min-height: 0;
+  padding-inline-end: 5px;
 }
 @media (min-width: 871px) {
+  /* Borrow space on the outer edge, keeping the article column in place. */
+  .reader:not(.collapsed) .tree {
+    margin-inline-start: -8px;
+  }
+  .tree-links {
+    padding-inline-end: 8px;
+  }
+  .tree > .directory-toggle[aria-expanded='true'] {
+    right: 8px;
+  }
   .reader.collapsed {
     display: block;
     width: min(90%, 1280px);
@@ -482,15 +491,16 @@ article kbd {
 .children {
   border-left: 1px solid var(--border);
   margin: 3px 0 7px 15px;
-  padding-left: 10px;
+  padding-left: 7px;
 }
 .children a {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 6px;
   font-size: 13px;
   color: var(--muted);
-  padding: 9px;
+  padding: 9px 7px;
+  text-wrap: pretty;
   border-radius: 9px;
   margin: 3px 0;
 }
@@ -1492,13 +1502,13 @@ textarea {
 .discussion .primary {
   gap: 6px;
 }
+/* Cover the header's existing 1px shadow with the completed part of the line. */
 .reading-progress {
-  position: fixed;
-  inset: 0 0 auto;
+  position: absolute;
+  inset: auto 0 -1px;
   height: 2px;
-  background: linear-gradient(90deg, var(--leaf), var(--accent), #599fcd);
+  background-color: color-mix(in srgb, var(--brand) 82%, black);
   pointer-events: none;
-  z-index: 9;
   transform-origin: left;
 }
 .floating-index {
@@ -1526,7 +1536,7 @@ textarea {
     transition: transform 0.2s ease;
   }
   body:has(.reader.hide-nav) .site-header.reading:not(:focus-within) {
-    transform: translateY(-101%);
+    transform: translateY(calc(-100% - 1px));
   }
 }
 @media (max-width: 420px) {
@@ -1543,16 +1553,18 @@ textarea {
 .outline.popup {
   display: none;
 }
+@media (max-width: 1340px) {
+  .children a {
+    font-size: 12px;
+  }
+}
 @media (max-width: 1200px) {
   .reader {
     --gutter: 24px;
   }
   .children {
     margin-left: 12px;
-    padding-left: 6px;
-  }
-  .children a {
-    font-size: 12px;
+    padding-left: 5px;
   }
   .top {
     gap: 40px;
@@ -1580,7 +1592,6 @@ textarea {
     width: min(88%, 320px);
     max-height: min(52dvh, 420px);
     overflow-y: auto;
-    scrollbar-width: thin;
     background: color-mix(in srgb, var(--paper) 93%, transparent);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);

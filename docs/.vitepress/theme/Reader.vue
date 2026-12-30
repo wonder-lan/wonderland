@@ -495,13 +495,16 @@ onUnmounted(() => {
       'hide-nav': hideNav && !drawer && !tocOpen,
     }"
   >
-    <div
-      class="reading-progress"
-      role="progressbar"
-      aria-label="阅读进度"
-      :aria-valuenow="progress"
-      :style="{ transform: 'scaleX(' + progress / 100 + ')' }"
-    ></div>
+    <!-- Mount with the article so the header owns the divider, even when it moves. -->
+    <Teleport v-if="article" to=".site-header.reading">
+      <div
+        class="reading-progress"
+        role="progressbar"
+        aria-label="阅读进度"
+        :aria-valuenow="progress"
+        :style="{ transform: 'scaleX(' + progress / 100 + ')' }"
+      ></div>
+    </Teleport>
     <div class="mask" v-if="drawer" @click="drawer = false"></div>
     <aside
       v-if="category"
