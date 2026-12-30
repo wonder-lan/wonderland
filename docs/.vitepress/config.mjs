@@ -1,4 +1,5 @@
 import { defineConfig } from 'vitepress'
+import { preloadPageAssets, skipEmptyIcons } from '../../scripts/page-assets.mjs'
 import { anchors } from '../../scripts/anchors.mjs'
 import { localApi } from '../../scripts/social.mjs'
 import fs from 'node:fs'
@@ -13,6 +14,10 @@ export default defineConfig({
   description: '课程笔记、专题整理与个人随笔',
   appearance: true,
   scrollOffset: 106,
+  // Visible directory links can otherwise download many unrelated lecture chunks.
+  router: { prefetchLinks: false },
+  transformHead: preloadPageAssets,
+  buildEnd: skipEmptyIcons,
   markdown: {
     // Braces and generic types in course notes are literal text.
     attrs: { disable: true },

@@ -32,11 +32,20 @@ export function anchors(md) {
       token.attrSet('height', dimensions[2])
       token.attrs.splice(token.attrIndex('title'), 1)
     }
-    token.attrSet('loading', 'lazy')
+    const lead = token.meta?.leadImage && !token.attrGet('data-picture')
+    token.attrSet('loading', lead ? 'eager' : 'lazy')
+    if (lead) token.attrSet('fetchpriority', 'high')
     token.attrSet('decoding', 'async')
     return image(tokens, index, ...rest)
   }
   md.core.ruler.after('inline', 'wonderland-anchors', ({ tokens, env }) => {
+    // Only promote an opening illustration (optionally following a heading).
+    // A first image far down a text-heavy chapter must stay lazy.
+    const start = tokens[0]?.type === 'heading_open' ? 3 : 0
+    const first = tokens[start + 1]?.children?.[0]
+    if (tokens[start]?.type === 'paragraph_open' && first?.type === 'image') {
+      first.meta = { ...first.meta, leadImage: true }
+    }
     const seen = new Map()
     for (let i = 1; i < tokens.length; i++) {
       const inline = tokens[i],
