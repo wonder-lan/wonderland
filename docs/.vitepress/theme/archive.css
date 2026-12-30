@@ -18,13 +18,13 @@
 }
 .profile {
   display: flex;
-  gap: clamp(28px, 6vw, 88px);
+  gap: clamp(44px, 9.5vw, 136px);
   justify-content: center;
   align-items: center;
-  padding: clamp(38px, 5.5vw, 82px) 0;
+  padding: clamp(48px, 7vw, 104px) 0;
 }
 .portrait {
-  width: clamp(145px, 16vw, 220px);
+  width: clamp(155px, 19vw, 258px);
   flex: none;
   aspect-ratio: 1;
   display: grid;
@@ -46,7 +46,7 @@
 .profile h1 {
   margin: 9px 0 14px;
   font:
-    600 clamp(33px, 3.3vw, 49px) / 1.15 'Songti SC',
+    600 clamp(33px, 3.6vw, 53px) / 1.15 'Songti SC',
     'Noto Serif CJK SC',
     serif;
   letter-spacing: 0.025em;
@@ -57,7 +57,9 @@
 }
 .profile p {
   color: var(--text);
+  font-size: clamp(15px, 1.25vw, 17px);
   line-height: 1.95;
+  text-wrap: pretty;
 }
 .profile a {
   display: inline-flex;
@@ -79,22 +81,8 @@
 .archive-intro {
   scroll-margin-top: 106px;
   margin: 12px 6px 20px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 6px;
-}
-.archive-intro h2 {
   font-size: 22px;
   letter-spacing: 0.06em;
-}
-.archive-intro p {
-  font-size: 13px;
-  color: var(--muted);
-}
-.archive-intro span {
-  margin: 0 0.65em;
 }
 .almanac {
   background: var(--card);
@@ -106,7 +94,6 @@
   box-shadow: 0 10px 46px #1c4f5307;
 }
 .heat-title,
-.heat-caption,
 .years,
 .heat-foot,
 .heat-foot span,
@@ -123,18 +110,10 @@
 .heat-foot {
   justify-content: space-between;
 }
-.heat-caption h2 {
+.heat-caption {
   font: italic 42px/1.15 var(--serif);
   letter-spacing: 0;
   color: var(--ink);
-}
-.heat-caption {
-  gap: 20px;
-}
-.heat-caption span {
-  font-size: 13px;
-  color: var(--muted);
-  letter-spacing: 0.02em;
 }
 .years {
   gap: 16px;
@@ -200,6 +179,7 @@
 }
 .day {
   border-radius: clamp(2px, 0.23vw, 4px);
+  scroll-margin-block: 140px 52px;
   aspect-ratio: 1;
   width: 100%;
   transition: transform 0.15s;
@@ -254,23 +234,6 @@
 }
 .scale i:last-child {
   margin-right: 3px;
-}
-.date-tip {
-  z-index: 10;
-  position: fixed;
-  padding: 8px 14px;
-  color: var(--ink);
-  border: 1px solid var(--border);
-  background: var(--paper);
-  border-radius: 11px;
-  box-shadow: 0 4px 18px #1c49501c;
-  pointer-events: none;
-  font-size: 12px;
-  white-space: nowrap;
-  transform: translate(-50%, calc(-100% - 8px));
-}
-.date-tip.below {
-  transform: translate(-50%, 26px);
 }
 .writing-log {
   margin: 38px 7px 0;
@@ -338,11 +301,16 @@
 .log-item:hover svg:last-child {
   transform: translate(2px, -2px);
 }
+@media (max-width: 800px) {
+  .profile br {
+    display: none;
+  }
+}
 @media (max-width: 720px) {
   .profile {
     position: relative;
     display: block;
-    padding: 36px 6px 32px;
+    padding: 48px 6px 44px;
   }
   .profile h1 {
     font-size: clamp(22px, 7.3vw, 30px);
@@ -350,25 +318,19 @@
   }
   .portrait {
     position: absolute;
-    right: 4%;
-    top: 22px;
-    width: clamp(68px, 20vw, 96px);
+    right: 3%;
+    top: 30px;
+    width: clamp(64px, 21vw, 102px);
   }
   .profile p {
     font-size: 14px;
-  }
-  .profile br {
-    display: none;
   }
   .profile a {
     margin-top: 16px;
     font-size: 15px;
   }
-  .archive-intro h2 {
+  .archive-intro {
     font-size: 19px;
-  }
-  .archive-intro p {
-    font-size: 12px;
   }
   .almanac {
     padding: 16px;
@@ -379,9 +341,6 @@
     row-gap: 8px;
   }
   .heat-caption {
-    gap: 12px;
-  }
-  .heat-caption h2 {
     font-size: 33px;
   }
   .years {
@@ -461,9 +420,6 @@
   }
 }
 @media (max-width: 369px) {
-  .archive-intro p {
-    font-size: 11px;
-  }
   .heat-foot {
     font-size: 10px;
   }

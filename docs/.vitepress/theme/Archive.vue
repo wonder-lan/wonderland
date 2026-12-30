@@ -13,11 +13,10 @@ import {
 import { recent } from './catalog.js'
 import { withBase } from 'vitepress'
 import { writingStats, calendar } from './writing.js'
-const { list, grouped, totals, years, minutes } = writingStats(recent)
+const { list, grouped, totals, years } = writingStats(recent)
 const max = Math.max(1, ...totals.values())
 const year = ref(years.at(-1)),
   selection = ref(''),
-  tip = ref(null),
   scrolled = ref(false)
 const days = computed(() => [...grouped.keys()].filter((date) => date.startsWith(year.value + '-')))
 const visible = computed(() => (selection.value ? [selection.value] : days.value))
@@ -26,11 +25,9 @@ let phone
 const split = ref(false)
 const resize = () => {
   split.value = phone.matches
-  tip.value = null
 }
 const scroll = () => {
   scrolled.value = window.scrollY > 16
-  tip.value = null
 }
 onMounted(() => {
   phone = window.matchMedia('(max-width: 720px)')
@@ -54,16 +51,14 @@ function weekday(date) {
 }
 function choose(cell) {
   selection.value = cell.date === selection.value ? '' : cell.date
-  tip.value = null
 }
-function describe(e, cell) {
-  const b = e.currentTarget.getBoundingClientRect()
-  tip.value = { x: Math.min(innerWidth - 91, Math.max(91, b.left + b.width * 0.5)), y: b.top, cell }
+function dayTip(cell) {
+  const updates = cell.count ? cell.count + ' 篇' : '无更新'
+  return format(cell.date) + ' · ' + weekday(cell.date) + '　' + updates
 }
 function setYear(y) {
   year.value = y
   selection.value = ''
-  tip.value = null
 }
 </script>
 <template>
@@ -82,20 +77,11 @@ function setYear(y) {
       </div>
     </header>
     <div>
-      <div class="archive-intro" id="writing">
-        <h2>写作足迹</h2>
-        <p>
-          共 {{ list.length }} 篇公开笔记<span>·</span>{{ grouped.size }} 个更新日<span>·</span>约
-          {{ minutes < 60 ? minutes + ' 分钟' : Math.round(minutes / 60) + ' 小时' }}阅读
-        </p>
-      </div>
+      <h2 class="archive-intro" id="writing">写作足迹</h2>
       <div v-if="list.length">
         <section class="almanac" aria-label="写作热力图">
           <div class="heat-title">
-            <div class="heat-caption">
-              <h2>{{ year }}</h2>
-              <span>{{ totals.get(year) }} 篇笔记　/　{{ days.length }} 天有更新</span>
-            </div>
+            <h2 class="heat-caption">{{ year }}</h2>
             <div class="years" aria-label="按年份查看">
               <button
                 v-for="y in years"
@@ -133,6 +119,7 @@ function setYear(y) {
               v-for="cell in chart.cells"
               :key="cell.date"
               :data-date="cell.date"
+              :data-tip="dayTip(cell)"
               :class="['day', 'l' + cell.level, { chosen: selection === cell.date }]"
               :style="{ gridRow: cell.row, gridColumn: cell.col }"
               :tabindex="cell.count ? 0 : -1"
@@ -140,33 +127,18 @@ function setYear(y) {
               :aria-disabled="!cell.count"
               :aria-pressed="selection === cell.date"
               @click="cell.count && choose(cell)"
-              @focus="describe($event, cell)"
-              @blur="tip = null"
-              @pointerenter="describe($event, cell)"
-              @pointerleave="tip = null"
             ></button>
           </div>
           <div class="heat-foot">
             <span><CalendarDays />按每篇公开笔记的最后更新日期统计</span>
             <span class="scale">少 <i v-for="k in 5" :key="k" :class="'l' + (k - 1)"></i> 多</span>
           </div>
-          <div
-            v-if="tip"
-            class="date-tip"
-            :class="{ below: tip.y < 116 }"
-            :style="{ left: tip.x + 'px', top: tip.y + 'px' }"
-            role="tooltip"
-          >
-            {{ format(tip.cell.date) }} · {{ weekday(tip.cell.date) }}　{{
-              tip.cell.count ? tip.cell.count + ' 篇' : '无更新'
-            }}
-          </div>
         </section>
         <section class="writing-log" aria-label="更新记录">
           <div class="archive-line">
             <h2 aria-live="polite">
               {{ selection ? format(selection) : year + ' 年更新' }}
-              <small>{{ selection ? grouped.get(selection).length : totals.get(year) }} 篇</small>
+              <small v-if="selection">{{ grouped.get(selection).length }} 篇</small>
             </h2>
             <label class="choose-date" v-if="split">
               <select v-model="selection" aria-label="筛选更新日期">

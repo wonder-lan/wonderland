@@ -23,32 +23,42 @@ function present(event) {
   if (anchor.value === el || pending === el) return
   dismiss()
   pending = el
+  const isDay = el.hasAttribute('data-date')
   timer = setTimeout(
     async () => {
       if (!el.isConnected || !el.getClientRects().length) return dismiss()
-      const box = el.getBoundingClientRect()
       anchor.value = el
-      position.value = { visibility: 'hidden' }
+      position.value = { visibility: 'hidden', top: 0, left: 0 }
       await nextTick()
       if (anchor.value !== el || !bubble.value) return
+      const box = el.getBoundingClientRect()
       const { width, height } = bubble.value.getBoundingClientRect()
       const center = box.left + box.width / 2
-      const left = Math.max(
-        8,
-        Math.min(center - width / 2, document.documentElement.clientWidth - width - 8),
-      )
-      // Keep code visible while hovering over its toolbar.
+      const card = isDay && el.closest('.almanac')?.getBoundingClientRect()
+      let minLeft = 8
+      let maxLeft = document.documentElement.clientWidth - width - 8
+      if (card && card.width >= width + 8) {
+        minLeft = Math.max(minLeft, card.left + 4)
+        maxLeft = Math.min(maxLeft, card.right - width - 4)
+      }
+      const left = Math.max(minLeft, Math.min(center - width / 2, maxLeft))
+      // Keep the active cell clear of both the bubble and the sticky navigation.
+      const header = isDay ? document.querySelector('.site-header') : null
+      const minTop = (header?.getBoundingClientRect().bottom ?? 0) + 8
+      const maxTop = innerHeight - height - 8
       const above =
-        box.top > height + 16 && (el.closest('.code-bar') || box.bottom + height + 16 > innerHeight)
+        box.top - height - 7 >= minTop &&
+        (isDay || el.closest('.code-bar') || box.bottom + 7 > maxTop)
+      const top = above ? box.top - height - 7 : box.bottom + 7
       position.value = {
         left: left + 'px',
-        top: (above ? box.top - height - 7 : box.bottom + 7) + 'px',
+        top: Math.max(8, Math.min(top, maxTop)) + 'px',
         '--pointer': Math.max(12, Math.min(width - 12, center - left)) + 'px',
         '--rotation': above ? '225deg' : '45deg',
         '--edge': above ? '100%' : '0%',
       }
     },
-    keyboard ? 0 : 270,
+    keyboard || isDay ? 0 : 270,
   )
 }
 function leave(event) {
@@ -88,9 +98,15 @@ onUnmounted(() => {
 })
 </script>
 <template>
-  <!-- Place dialog hints in that dialog's top layer. -->
+  <!-- Keep viewport coordinates outside filtered cards and dialog hints in the top layer. -->
   <Teleport v-if="anchor" :to="anchor.closest('dialog') || 'body'">
-    <div ref="bubble" class="icon-tip" :style="position" aria-hidden="true">
+    <div
+      ref="bubble"
+      class="icon-tip"
+      :class="{ 'date-tip': anchor.hasAttribute('data-date') }"
+      :style="position"
+      aria-hidden="true"
+    >
       {{ anchor.dataset.tip || anchor.getAttribute('aria-label') }}
       <kbd v-if="anchor.classList.contains('finder')">{{ shortcut }}</kbd>
     </div>
@@ -98,9 +114,9 @@ onUnmounted(() => {
 </template>
 <style>
 .icon-tip {
-  --tip-paper: #f4fcf9;
-  --tip-line: #bcd9d5;
-  --tip-ink: #18464c;
+  --tip-paper: #fffaf0;
+  --tip-line: #e4d9c8;
+  --tip-ink: #473f35;
   position: fixed;
   z-index: 30;
   display: flex;
@@ -115,7 +131,7 @@ onUnmounted(() => {
   background: var(--tip-paper);
   border: 1px solid var(--tip-line);
   border-radius: 11px;
-  box-shadow: 0 5px 22px #0f3f501a;
+  box-shadow: 0 4px 16px #4937191a;
   font:
     520 13px/1.5 var(--display),
     'PingFang SC',
@@ -123,11 +139,6 @@ onUnmounted(() => {
     'Noto Sans CJK SC',
     sans-serif;
   letter-spacing: 0.03em;
-}
-.dark .icon-tip {
-  --tip-paper: #23454e;
-  --tip-line: #48747b;
-  --tip-ink: #d6f5ec;
 }
 .icon-tip::before {
   position: absolute;
@@ -145,7 +156,7 @@ onUnmounted(() => {
   color: color-mix(in srgb, var(--tip-ink) 78%, var(--tip-paper));
 }
 @media (prefers-reduced-motion: no-preference) {
-  .icon-tip {
+  .icon-tip:not(.date-tip) {
     animation: tip-in 0.14s ease-out;
   }
   @keyframes tip-in {

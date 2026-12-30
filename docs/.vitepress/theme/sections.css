@@ -241,6 +241,7 @@ body:has(.directory.scrolled) .site-header.browsing {
 .section-title .section-description {
   font-size: 16px;
   color: var(--text);
+  letter-spacing: 0.075em;
   margin: 0 0 5px;
 }
 .section-title h1::after {
@@ -253,14 +254,6 @@ body:has(.directory.scrolled) .site-header.browsing {
   transform: rotate(7deg);
   mask: url('./art/sparks.svg') center / contain no-repeat;
   background: var(--accent);
-}
-.section-title p {
-  color: var(--muted);
-  font-size: 14px;
-  letter-spacing: 0.075em;
-}
-.section-title p span {
-  margin-inline: 0.6em;
 }
 .shelf {
   align-self: start;
@@ -631,9 +624,6 @@ body:has(.directory.scrolled) .site-header.browsing {
   .section-title h1 {
     font-size: 39px;
     margin: 10px auto;
-  }
-  .section-title p {
-    font-size: 13px;
   }
   .edition {
     font-size: 10px;

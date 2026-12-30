@@ -234,12 +234,12 @@ article kbd {
 .finder kbd,
 .icon-tip kbd {
   margin-left: auto;
-  color: var(--muted);
   font: 400 12px/1.4 var(--display);
   letter-spacing: 0.03em;
   white-space: nowrap;
 }
 .finder kbd {
+  color: var(--muted);
   margin-right: 3px;
 }
 .icon {

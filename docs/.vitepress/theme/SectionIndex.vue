@@ -66,28 +66,24 @@ const sections = {
     art: courseArt,
     english: 'Course notes',
     index: '课程目录',
-    unit: '门课程',
     article: '笔记',
   },
   research: {
     art: researchArt,
     english: 'Topics',
     index: '专题目录',
-    unit: '个分类',
     article: '文章',
   },
-  essays: { art: essayArt, english: 'Essays', index: '随笔目录', unit: '个分类', article: '随笔' },
+  essays: { art: essayArt, english: 'Essays', index: '随笔目录', article: '随笔' },
 }
 const labels = computed(
   () =>
     sections[props.category.id] ?? {
       english: props.category.id,
       index: '目录',
-      unit: '个分类',
       article: '文章',
     },
 )
-const total = computed(() => props.category.groups.reduce((n, g) => n + g.notes.length, 0))
 const firstGroup = computed(
   () => props.category.groups.find((g) => g.notes.length)?.id ?? props.category.groups[0]?.id,
 )
@@ -154,12 +150,6 @@ onUnmounted(() => {
       <div class="edition" lang="en">{{ labels.english }}</div>
       <h1><img v-if="labels.art" :src="labels.art" alt="" />{{ category.name }}</h1>
       <p v-if="category.description" class="section-description">{{ category.description }}</p>
-      <p v-if="category.groups.length">
-        <template v-if="category.groups.length > 1"
-          >{{ category.groups.length }} {{ labels.unit }} <span>·</span>
-        </template>
-        {{ total }} 篇{{ labels.article }}
-      </p>
     </header>
 
     <div v-if="!category.groups.length" class="shelf-empty">
