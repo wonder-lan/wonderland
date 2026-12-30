@@ -1,12 +1,9 @@
-import wideLake from './art/lake-wide.webp'
-import tallLake from './art/lake-tall.webp'
-
 /*
  * The original scene supplies position, view angle and bank. Paint the two
  * articulated wings, tail and body into a small local canvas, then print the
  * whole bird in one pass so translucency doesn't build up where feathers meet.
  */
-export function makePaintedGull(canvas, repaint) {
+export function makePaintedGull(sample) {
   const edge = 512
   const plate = document.createElement('canvas')
   plate.width = plate.height = edge
@@ -21,9 +18,7 @@ export function makePaintedGull(canvas, repaint) {
   // Take the actual direction and size of individual paint marks from an
   // uninterrupted patch of sky on the home page. Keep only the local relief,
   // not the blue of the sky. No frame-by-frame noise or full-screen filters.
-  const sample = new Image()
-  sample.onload = () => {
-    if (!canvas.isConnected) return
+  if (sample) {
     const wide = sample.width > sample.height
     grain.drawImage(sample, wide ? 620 : 294, wide ? 56 : 72, 212, 212, 0, 0, edge, edge)
     const pixels = grain.getImageData(0, 0, edge, edge)
@@ -45,9 +40,7 @@ export function makePaintedGull(canvas, repaint) {
         data[4 * i + 3] = Math.min(60, Math.abs(d) * 4.6)
       }
     grain.putImageData(pixels, 0, 0)
-    repaint()
   }
-  sample.src = canvas.clientWidth > canvas.clientHeight ? wideLake : tallLake
 
   function fill(color, points, alpha = 1) {
     ctx.fillStyle = color

@@ -82,6 +82,8 @@
   --hill-x: calc(18cqw - 0.026 * var(--paint-width));
   --hill-y: calc(44cqh - 0.016 * var(--paint-height));
 }
+/* Cover the printed bird as the preview fades, before its animated replacement starts. */
+.hero .lake-print:has(.lake-leave-active)::after,
 .hero.animated .lake-print::after {
   content: '';
   position: absolute;
@@ -118,6 +120,7 @@
     --hill-x: calc(50cqw - 0.26 * var(--paint-width));
     --hill-y: calc(35cqh - 0.127 * var(--paint-height));
   }
+  .hero .lake-print:has(.lake-leave-active)::after,
   .hero.animated .lake-print::after {
     background-position: calc(50% - 0.27 * var(--paint-width)) 35%;
     mask-image: radial-gradient(

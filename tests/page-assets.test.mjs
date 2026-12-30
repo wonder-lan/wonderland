@@ -5,7 +5,7 @@ import { anchors } from '../scripts/anchors.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { preloadPageAssets, skipEmptyIcons } from '../scripts/page-assets.mjs'
+import { inlineHomeStyles, preloadPageAssets, skipEmptyIcons } from '../scripts/page-assets.mjs'
 
 test('preloads use the built URLs, with disjoint cover images and page-specific fonts', () => {
   const assets = [
@@ -70,4 +70,54 @@ test('remove only the empty icon stylesheet link and respect the deployment base
   fs.writeFileSync(icons, '')
   skipEmptyIcons(opts)
   for (const file of files) assert.equal(fs.readFileSync(file, 'utf8'), html.replace(link, ''))
+})
+
+test('only the home page defers the main sheet and inlines its cover, crops and fonts', (t) => {
+  const outDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wl-home-'))
+  t.after(() => fs.rmSync(outDir, { recursive: true, force: true }))
+  const siteConfig = { outDir, assetsDir: 'assets' }
+  const siteData = { base: '/notes/' }
+  fs.mkdirSync(path.join(outDir, 'assets'))
+  const href = '/notes/assets/style.ab-c.css'
+  const sheet = '<link rel="preload stylesheet" href="' + href + '" as="style">'
+  const icons = '<link rel="preload stylesheet" href="/notes/vp-icons.css" as="style">'
+  const html = '<head>' + sheet + icons + '</head>'
+  const content =
+    '<main class="hero"><div class="lake-print"></div></main><dialog class="account"></dialog>'
+  fs.writeFileSync(
+    path.join(outDir, 'assets/style.ab-c.css'),
+    [
+      '@font-face{font-family:"Instrument Serif";src:url(/notes/assets/type.abc.woff2)}',
+      '@font-face{font-family:KaTeX_Main;src:url(/notes/assets/math.woff2)}',
+      ':root{color-scheme:light}.dark .hero{color:white}',
+      '.lake-print{background:url(/notes/assets/lake-wide.abc.webp)}',
+      '@container (max-aspect-ratio:1/1){.lake-print{background:url(/notes/assets/lake-tall.def.webp)}}',
+      '@media (prefers-reduced-motion:no-preference){.lake-leave-active{transition:opacity .4s}}',
+      '.reader{display:grid}.account{color:blue}.katex{font-size:1.2em}',
+    ].join(''),
+  )
+  function render(frontmatter) {
+    return inlineHomeStyles(html, 'index.html', {
+      siteConfig,
+      siteData,
+      content,
+      pageData: { frontmatter },
+    })
+  }
+  assert.equal(render({ section: 'courses' }), html)
+  const result = render({ home: true })
+  const critical = result.match(/<style id="cover-css">([^]*?)<\/style>/)[1]
+  assert.match(critical, /\.dark \.hero/)
+  assert.ok(critical.includes('/notes/assets/type.abc.woff2'))
+  assert.ok(critical.includes('/notes/assets/lake-wide.abc.webp'))
+  assert.match(critical, /@container .*lake-tall\.def\.webp/)
+  assert.match(critical, /@media .*lake-leave-active/)
+  assert.doesNotMatch(critical, /\.account|\.reader|katex|math\.woff2/)
+  assert.equal(critical.match(/data:image\/webp;base64,/g).length, 2)
+  assert.ok(result.includes('<noscript>' + sheet + '</noscript>'))
+  assert.ok(result.includes(icons))
+  assert.match(
+    result,
+    /rel="preload" as="style" href="\/notes\/assets\/style\.ab-c\.css".*this.rel='stylesheet'/,
+  )
 })

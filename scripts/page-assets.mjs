@@ -1,5 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import postcss from 'postcss'
 
 // VitePress passes the emitted paths including the base URL and Vite content hashes.
 export function preloadPageAssets({ pageData, assets }) {
@@ -46,4 +47,74 @@ export function skipEmptyIcons({ outDir, site, pages }) {
     const html = fs.readFileSync(file, 'utf8')
     if (html.includes(link)) fs.writeFileSync(file, html.replace(link, ''))
   }
+}
+
+// Read Vite's output so CSS order, media/container queries, hashed URLs and the
+// deployment base are the same on first paint and after the full stylesheet loads.
+function coverCSS(css, content) {
+  const visible = content.replace(/<dialog\b[^]*?<\/dialog>/g, '')
+  const classes = new Set([
+    'dark',
+    'still',
+    'animated',
+    'gathering',
+    'movement',
+    'signed',
+    'lake-leave-active',
+    'lake-leave-to',
+  ])
+  for (const [, list] of visible.matchAll(/class="([^"]+)"/g)) {
+    for (const name of list.split(/\s+/)) classes.add(name)
+  }
+  function onCover(selector) {
+    // The floating tools share :is(.cover-tools, .browsing) with interior pages.
+    if (selector.includes('.cover-tools')) return true
+    if (/^article\b|\[data-section/.test(selector)) return false
+    return [...selector.matchAll(/\.([\w-]+)/g)].every(([, name]) => classes.has(name))
+  }
+  const sheet = postcss.parse(css)
+  sheet.walkRules((rule) => {
+    if (rule.parent.name !== 'keyframes' && !rule.selectors.some(onCover)) rule.remove()
+  })
+  sheet.walkAtRules((rule) => {
+    if (rule.name === 'font-face' && !/Instrument Serif|Bricolage Grotesque/.test(rule.toString()))
+      rule.remove()
+    else if (!rule.nodes?.length) rule.remove()
+  })
+  const previews = ['wide', 'tall'].map((shape) => {
+    const file = new URL(
+      '../docs/.vitepress/theme/art/lake-' + shape + '-preview.webp',
+      import.meta.url,
+    )
+    return (
+      '--preview-' + shape + ':url(data:image/webp;base64,' + fs.readFileSync(file, 'base64') + ')'
+    )
+  })
+  return ':root{' + previews.join(';') + '}' + sheet.toString()
+}
+
+export function inlineHomeStyles(html, filename, { pageData, siteConfig, siteData, content }) {
+  if (!pageData.frontmatter.home) return html
+  const prefix = siteData.base + siteConfig.assetsDir + '/'
+  return html.replace(
+    /<link rel="preload stylesheet" href="([^"]+\.css)" as="style">/g,
+    (link, href) => {
+      if (!href.startsWith(prefix)) return link
+      const file = path.join(siteConfig.outDir, href.slice(siteData.base.length))
+      const critical = coverCSS(fs.readFileSync(file, 'utf8'), content)
+      const deferred =
+        '<link rel="preload" as="style" href="' +
+        href +
+        '" onload="this.onload=null;this.rel=\'stylesheet\'">'
+      return (
+        '<style id="cover-css">' +
+        critical +
+        '</style>\n    ' +
+        deferred +
+        '\n    <noscript>' +
+        link +
+        '</noscript>'
+      )
+    },
+  )
 }

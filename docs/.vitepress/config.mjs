@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitepress'
-import { preloadPageAssets, skipEmptyIcons } from '../../scripts/page-assets.mjs'
+import { inlineHomeStyles, preloadPageAssets, skipEmptyIcons } from '../../scripts/page-assets.mjs'
 import { anchors } from '../../scripts/anchors.mjs'
 import { localApi } from '../../scripts/social.mjs'
 import fs from 'node:fs'
@@ -17,6 +17,7 @@ export default defineConfig({
   // Visible directory links can otherwise download many unrelated lecture chunks.
   router: { prefetchLinks: false },
   transformHead: preloadPageAssets,
+  transformHtml: inlineHomeStyles,
   buildEnd: skipEmptyIcons,
   markdown: {
     // Braces and generic types in course notes are literal text.
@@ -41,6 +42,12 @@ export default defineConfig({
     ],
   ],
   vite: {
+    build: {
+      // Only the home HTML should pay for the two inline previews.
+      assetsInlineLimit(file) {
+        if (/lake-(wide|tall)-preview\.webp$/.test(file)) return false
+      },
+    },
     define: {
       __WONDERLAND_EDITOR__: JSON.stringify(
         process.argv[2] === 'dev'

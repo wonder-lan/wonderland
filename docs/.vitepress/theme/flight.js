@@ -72,9 +72,9 @@ function interpolate(keys, k) {
     )
   })
 }
-export function createScene(el) {
+export function createScene(el, lake) {
   const ctx = el.getContext('2d')
-  const drawGull = makePaintedGull(el, paint)
+  const drawGull = makePaintedGull(lake)
   let w = 0,
     h = 0,
     ratio = 1,

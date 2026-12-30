@@ -6,14 +6,17 @@ import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { createScene } from './flight.js'
 import { makeLetters } from './particles.js'
 import sparks from './art/sparks.svg'
+import wideLake from './art/lake-wide.webp'
+import tallLake from './art/lake-tall.webp'
 const props = defineProps({ night: Boolean })
 const sky = ref(),
   letters = ref(),
   word = ref(),
+  decoded = ref(false),
   ready = ref(false)
 const stopped = ref(false),
   gathering = ref(false)
-let scene, lettering, media
+let scene, lettering, media, observer, lake
 function replay() {
   lettering?.play()
 }
@@ -28,23 +31,45 @@ function sync() {
   scene?.update(props.night, live)
   if (stopped.value) lettering?.finish()
 }
-onMounted(() => {
-  media = window.matchMedia('(prefers-reduced-motion: reduce)')
-  stopped.value = media.matches
+// Use the same image as the CSS preload and the gull's texture sampler.
+// A rotation during loading may replace the pending image.
+async function prepareLake() {
+  const src = sky.value.clientWidth > sky.value.clientHeight ? wideLake : tallLake
+  if (lake?.getAttribute('src') === src) return
+  decoded.value = false
+  const image = new Image()
+  lake = image
+  image.src = src
+  try {
+    await image.decode()
+  } catch {
+    // Keep the inline lake and all navigation usable if the full image failed.
+    if (!image.naturalWidth) return
+  }
+  if (lake === image) decoded.value = true
+}
+function startScene() {
+  if (!decoded.value || !sky.value || scene) return
+  observer.disconnect()
   if (!sky.value.getContext('2d') || !letters.value.getContext('2d')) return
-  scene = createScene(sky.value)
+  scene = createScene(sky.value, lake)
   ready.value = true
   lettering = makeLetters(letters.value, word.value, (v) => (gathering.value = v))
+  sync()
+  if (!stopped.value) replay()
+}
+onMounted(() => {
+  media = window.matchMedia('(prefers-reduced-motion: reduce)')
+  reduce()
   media.addEventListener('change', reduce)
   document.addEventListener('visibilitychange', sync)
-  sync()
-  if (!stopped.value) {
-    gathering.value = true
-    replay()
-  }
+  observer = new ResizeObserver(prepareLake)
+  observer.observe(sky.value)
 })
 watch([stopped, () => props.night], sync)
 onUnmounted(() => {
+  observer.disconnect()
+  lake = null
   media.removeEventListener('change', reduce)
   document.removeEventListener('visibilitychange', sync)
   scene?.destroy()
@@ -53,12 +78,12 @@ onUnmounted(() => {
 </script>
 <template>
   <main id="top" class="shell front">
-    <section class="hero" :class="{ still: stopped, animated: ready }">
-      <div
-        class="lake-print"
-        role="img"
-        aria-label="白鸥飞过青灰色山丘，湖岸从草地间蜿蜒而过"
-      ></div>
+    <section class="hero" :class="{ still: stopped || !ready, animated: ready }">
+      <div class="lake-print" role="img" aria-label="白鸥飞过青灰色山丘，湖岸从草地间蜿蜒而过">
+        <Transition name="lake" @after-leave="startScene">
+          <div v-if="!decoded" class="lake-preview" aria-hidden="true"></div>
+        </Transition>
+      </div>
       <div class="lake-light" aria-hidden="true">
         <div class="sun-wash"></div>
         <div class="ripples">

@@ -160,6 +160,28 @@ body {
 .lake-print {
   background: url('./art/lake-wide.webp') 18% 44% / cover no-repeat;
 }
+/* Inlined on direct visits. The URL fallback covers SPA navigation from a note. */
+.lake-preview {
+  z-index: 1;
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-blend-mode: inherit;
+  background-image: var(--preview-wide, url('./art/lake-wide-preview.webp'));
+}
+@media (scripting: none) {
+  .lake-preview {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lake-leave-active {
+    transition: opacity 400ms ease-out;
+  }
+  .lake-leave-to {
+    opacity: 0;
+  }
+}
 .hero::after {
   content: '';
   background: radial-gradient(ellipse 32% 22% at 50% 57%, #0e333d62, transparent);
@@ -292,6 +314,9 @@ html:not(.dark) .planet-label {
   .lake-print {
     background-image: url('./art/lake-tall.webp');
     background-position: 50% 35%;
+  }
+  .lake-preview {
+    background-image: var(--preview-tall, url('./art/lake-tall-preview.webp'));
   }
   .intro {
     --title-size: min(19cqw, 17cqh);
