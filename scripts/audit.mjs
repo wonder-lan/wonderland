@@ -14,10 +14,13 @@ const expected = new Set([
   '404.html',
   'read/index.html',
   'archives/index.html',
+  'about/index.html',
   ...catalog.map((c) => c.id + '/index.html'),
 ])
 const publicNotes = notes.filter((note) => !note.locked)
-const archive = fs.readFileSync(path.join(dist, 'archives/index.html'), 'utf8')
+assert.match(fs.readFileSync(path.join(dist, 'archives/index.html'), 'utf8'), /about\/#writing/)
+const archive = fs.readFileSync(path.join(dist, 'about/index.html'), 'utf8')
+assert.ok(archive.includes('https://github.com/wonder-lan'), '关于我缺少 GitHub 主页')
 assert.ok(archive.includes('写作足迹'), '缺少写作足迹页面')
 // The server-rendered archive shows only the most recent year's public notes.
 const latestYear = publicNotes

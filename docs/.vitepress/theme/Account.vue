@@ -2,7 +2,7 @@
 import { ref, watch, computed, onMounted } from 'vue'
 import {
   Github,
-  CircleUserRound,
+  LogIn,
   X,
   LogOut,
   ChartNoAxesCombined,
@@ -86,9 +86,8 @@ function move(sign) {
     :aria-label="account.user ? '账户 ' + account.user.login : 'GitHub 登录'"
     @click="account.open = true"
   >
-    <CircleUserRound v-if="iconOnly && account.user" />
-    <template v-else-if="account.user">{{ account.user.login[0].toUpperCase() }}</template>
-    <template v-else><Github /><span v-if="!iconOnly">登录</span></template>
+    <Github v-if="account.user" />
+    <template v-else><LogIn /><span v-if="!iconOnly">登录</span></template>
   </button>
   <dialog
     ref="dialog"

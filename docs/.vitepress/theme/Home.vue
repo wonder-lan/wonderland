@@ -1,6 +1,6 @@
 <script setup>
 import { withBase } from 'vitepress'
-import { ArrowRight, Pause, Play } from 'lucide-vue-next'
+import { Pause, Play } from 'lucide-vue-next'
 import { categories } from './catalog.js'
 import { ref, watch, onMounted, onUnmounted } from 'vue'
 import { createScene } from './flight.js'
@@ -93,7 +93,7 @@ onUnmounted(() => {
             :class="{ 'course-link': c.id === 'courses' }"
             :href="withBase('/' + c.id + '/')"
           >
-            {{ c.name }}<ArrowRight aria-hidden="true" />
+            {{ c.name }}
           </a>
         </div>
       </div>

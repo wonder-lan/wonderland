@@ -183,14 +183,20 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
     const { id, name, groups } = section
     if (section.showWhenEmpty && !visibleScopes.has(`content/${id}/_project.yml`))
       section.showWhenEmpty = false
-    const category = { id, name, groups: [] }
+    const category = { id, name, description: section.description, groups: [] }
     for (const g of groups) {
-      const notes = byGroup.get(g.id) || []
-      notes.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))
       if (g.showWhenEmpty && !visibleScopes.has(`content/${id}/${g.id}/_policy.yml`))
         g.showWhenEmpty = false
-      if (notes.length || g.showWhenEmpty === true)
-        category.groups.push({ name: g.name, id: g.id, icon: g.icon, color: g.color, notes })
+      if (g.mergeInto && !groups.some((target) => target.id === g.mergeInto && !target.mergeInto))
+        throw Error('无效的合并目录 ' + g.mergeInto)
+    }
+    // Combine only the visible output. Source paths and access rules stay independent.
+    for (const g of groups.filter((g) => !g.mergeInto)) {
+      const sources = groups.filter((item) => item === g || item.mergeInto === g.id)
+      const notes = sources.flatMap((item) => byGroup.get(item.id) || [])
+      if (!notes.length && !sources.some((item) => item.showWhenEmpty === true)) continue
+      notes.sort((a, b) => (b.updated || '').localeCompare(a.updated || ''))
+      category.groups.push({ name: g.name, id: g.id, icon: g.icon, color: g.color, notes })
     }
     if (category.groups.length || section.showWhenEmpty === true) {
       categories.push(category)
@@ -198,8 +204,17 @@ export function plan(root = process.cwd(), override, keys = loadKeys(root)) {
     }
   }
   files.set(
+    path.join(pages, 'about/index.md'),
+    page({ title: '关于我', section: 'about', about: true }),
+  )
+  // Preserve bookmarks to the old calendar, including deployments below a subpath.
+  files.set(
     path.join(pages, 'archives/index.md'),
-    page({ title: '写作足迹', section: 'archives', archive: true }),
+    page({
+      title: '写作足迹',
+      head: [['meta', { 'http-equiv': 'refresh', content: '0;url=../about/#writing' }]],
+      archive: true,
+    }),
   )
   files.set(path.join(pages, 'index.md'), page({ title: '首页', home: true }))
   files.set(

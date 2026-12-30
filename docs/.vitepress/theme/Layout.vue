@@ -1,20 +1,10 @@
 <script setup>
 import { useData, useRouter, withBase } from 'vitepress'
-import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
-import {
-  Settings2,
-  ChartColumn,
-  Search,
-  Sun,
-  Moon,
-  Menu,
-  X,
-  CornerDownLeft,
-  Hash,
-  FileText,
-} from 'lucide-vue-next'
-import { notes, categories, recent } from './catalog.js'
-import { matches } from './search.js'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { Settings2, UserRound, Search, Sun, Moon, Menu } from 'lucide-vue-next'
+import { useReadingHistory } from './reading.js'
+import { notes, categories } from './catalog.js'
+import SearchDialog from './SearchDialog.vue'
 import Account from './Account.vue'
 import { track } from './social.js'
 import Home from './Home.vue'
@@ -27,6 +17,10 @@ import planet from './art/b612.svg'
 
 const { frontmatter: fm, isDark, page } = useData()
 const router = useRouter()
+useReadingHistory(notes)
+onMounted(() => {
+  if (fm.value.archive) location.replace(withBase('/about/#writing'))
+})
 track(() =>
   fm.value.home
     ? '@home'
@@ -61,62 +55,21 @@ const directory = computed(
 )
 const reading = computed(() => !!(fm.value.noteId || fm.value.shared))
 const iconOnly = computed(
-  () => !!(fm.value.home || fm.value.archive || directory.value || reading.value),
+  () => !!(fm.value.home || fm.value.about || directory.value || reading.value),
 )
-const dialog = ref(),
-  query = ref(''),
-  input = ref(),
-  selected = ref(0),
-  drawer = ref(false),
-  blocks = ref([]),
-  error = ref(false)
-const rows = computed(() =>
-  query.value.trim()
-    ? matches(notes, blocks.value, query.value)
-    : recent.slice(0, 5).map((note) => ({ note })),
-)
-async function search() {
+const finder = ref()
+const drawer = ref(false)
+function search() {
   drawer.value = false
-  query.value = ''
-  dialog.value.showModal()
-  input.value.focus()
-  if (blocks.value.length) return
-  error.value = false
-  try {
-    blocks.value = (await import('./generated/search.json')).default
-  } catch {
-    error.value = true
-  }
+  finder.value.open()
 }
-watch(query, () => {
-  selected.value = 0
-})
 watch(
   () => page.value.relativePath,
   () => {
     drawer.value = false
-    dialog.value?.close()
+    finder.value?.close()
   },
 )
-function move(delta) {
-  selected.value = (selected.value + delta + rows.value.length) % (rows.value.length || 1)
-  nextTick(() => dialog.value.querySelector('.focused')?.scrollIntoView({ block: 'nearest' }))
-}
-async function openResult(row) {
-  if (!row) return
-  dialog.value.close()
-  await router.go(withBase(row.note.url) + (row.anchor ? '#' + row.anchor : ''))
-  await nextTick()
-  const target = document.getElementById(row.anchor)
-  if (target)
-    requestAnimationFrame(() => {
-      target.scrollIntoView({ block: 'center' })
-      window.dispatchEvent(new CustomEvent('wonderland-hit', { detail: target }))
-      target.classList.remove('hit')
-      void target.offsetWidth
-      target.classList.add('hit')
-    })
-}
 function key(e) {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
     e.preventDefault()
@@ -130,7 +83,8 @@ onUnmounted(() => window.removeEventListener('keydown', key))
 <template>
   <header
     class="site-header"
-    :class="{ landing: fm.home, browsing: fm.archive || directory || reading, reading }"
+    :data-section="section"
+    :class="{ landing: fm.home, browsing: fm.about || directory || reading, reading }"
   >
     <div :class="fm.home ? 'cover-tools' : 'top'">
       <div v-if="!fm.home" class="site-brand">
@@ -160,13 +114,13 @@ onUnmounted(() => window.removeEventListener('keydown', key))
       </nav>
       <div class="utility">
         <a
-          class="icon writing-link"
-          :href="withBase(fm.archive ? '/' : '/archives/')"
-          :aria-label="fm.archive ? '返回主页' : '写作热力图'"
-          :data-tip="fm.archive ? '返回主页' : '写作热力图'"
-          :class="{ selected: fm.archive }"
-          ><ChartColumn aria-hidden="true"
-        /></a>
+          class="about-link"
+          :href="withBase('/about/')"
+          :aria-current="fm.about ? 'page' : undefined"
+          aria-label="关于我"
+          data-tip="关于我"
+          ><UserRound aria-hidden="true" /><span lang="en">About me</span></a
+        >
         <button
           class="finder"
           aria-label="搜索笔记"
@@ -200,7 +154,7 @@ onUnmounted(() => window.removeEventListener('keydown', key))
   <Shared v-if="fm.shared" :key="token" :token="token" v-model:drawer="drawer" />
   <Reader v-else-if="active" :key="active.id" :note="active" v-model:drawer="drawer" />
   <Home v-else-if="fm.home" :night="night" />
-  <Archive v-else-if="fm.archive" />
+  <Archive v-else-if="fm.about || fm.archive" />
   <SectionIndex v-else-if="directory" :key="directory.id" :category="directory" />
   <main v-else class="shell missing">
     <h1>404</h1>
@@ -208,45 +162,5 @@ onUnmounted(() => window.removeEventListener('keydown', key))
     <a :href="withBase('/')">返回首页 →</a>
   </main>
   <IconTips :key="page.relativePath" />
-  <dialog ref="dialog" @click.self="dialog.close()" class="search-dialog">
-    <div class="query">
-      <Search /><input
-        ref="input"
-        type="search"
-        aria-label="搜索公开笔记"
-        v-model="query"
-        placeholder="搜索标题、章节或正文…"
-        @keydown.esc.prevent="dialog.close()"
-        @keydown.down.prevent="move(1)"
-        @keydown.up.prevent="move(-1)"
-        @keydown.enter.prevent="!$event.isComposing && openResult(rows[selected])"
-      /><button class="icon" aria-label="关闭" @click="dialog.close()"><X /></button>
-    </div>
-    <div class="results">
-      <p class="muted">{{ query.trim() ? '匹配结果 · ' + rows.length : '最近更新' }}</p>
-      <p v-if="error">搜索索引加载失败，请关闭后重试。</p>
-      <p v-else-if="!rows.length" class="empty">
-        {{ blocks.length ? '没有找到匹配的公开笔记。' : '正在加载…' }}
-      </p>
-      <button
-        v-for="(r, i) in rows"
-        :key="r.note.id + (r.anchor || '')"
-        :class="['result', { focused: i === selected }]"
-        @click="openResult(r)"
-        @mousemove="selected = i"
-      >
-        <Hash v-if="r.anchor && r.anchor !== 'title'" /><FileText v-else />
-        <span
-          ><small
-            >{{ r.note.group }}<template v-if="r.section"> / {{ r.section }}</template></small
-          ><strong>{{ r.note.title }}</strong
-          ><span v-if="r.anchor" class="snippet"
-            >{{ r.before }}<mark v-if="r.term">{{ r.term }}</mark
-            >{{ r.after }}</span
-          ></span
-        ><CornerDownLeft />
-      </button>
-    </div>
-    <div class="hints">↑ ↓ 选择　 ↵ 打开　 Esc 关闭</div>
-  </dialog>
+  <SearchDialog ref="finder" />
 </template>

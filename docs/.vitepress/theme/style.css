@@ -1,6 +1,8 @@
 :root {
   --bg: #f8faf5;
   --paper: #fff;
+  --glass: #ffffff52;
+  --glass-edge: #ffffffa6;
   --soft: #edf3ee;
   --ink: #122f34;
   --text: #2b4242;
@@ -22,6 +24,8 @@
 :root.dark {
   --bg: #0d2024;
   --paper: #152e32;
+  --glass: #ffffff0f;
+  --glass-edge: #ffffff2e;
   --soft: #1c393d;
   --ink: #eef6eb;
   --text: #d9e8df;
@@ -99,8 +103,8 @@ a:hover,
   outline-offset: 3px;
 }
 ::selection {
-  background: #b3dfc7;
-  color: #132d30;
+  background: var(--highlight);
+  color: var(--ink);
 }
 small,
 time,
@@ -1076,22 +1080,99 @@ body:has(dialog[open]) {
 }
 dialog {
   width: min(625px, 92vw);
-  background: var(--paper);
+  background: color-mix(in srgb, var(--paper) 93%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1px solid var(--glass-edge);
   padding: 0;
   border-radius: 19px;
-  box-shadow: 0 12px 70px #0d34342e;
+  box-shadow: 0 12px 60px #0d34342e;
   max-height: 80dvh;
 }
 dialog::backdrop,
 .mask {
   background: #0d222961;
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .search-dialog {
-  margin: 12vh auto auto;
+  margin: 9dvh auto auto;
 }
+.search-dialog[open] {
+  display: flex;
+  flex-direction: column;
+}
+.search-filters,
+.recents,
+.search-filters label {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.search-filters {
+  padding: 12px 20px 0;
+  justify-content: space-between;
+  gap: 6px;
+}
+.recents button {
+  padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+.recents button[aria-pressed='true'] {
+  color: var(--brand);
+  border-color: currentColor;
+}
+.search-filters label {
+  position: relative;
+  max-width: 46%;
+}
+.search-filters select {
+  cursor: pointer;
+  appearance: none;
+  font: inherit;
+  color: var(--brand);
+  background: var(--tint);
+  border: 0;
+  border-radius: 20px;
+  padding: 6px 30px 6px 12px;
+  width: 100%;
+  text-overflow: ellipsis;
+}
+.search-filters label svg {
+  position: absolute;
+  right: 9px;
+  width: 15px;
+  pointer-events: none;
+}
+.results .more-hits {
+  font-size: 12px;
+  padding: 6px 12px;
+  margin-left: 30px;
+  color: var(--brand);
+}
+.more-hits svg {
+  width: 14px;
+}
+.more-hits[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+.subhit {
+  margin-left: 20px;
+  padding-left: 4px;
+  border-left: 1px solid var(--border);
+}
+.result > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.result mark {
+  color: var(--ink);
+  background: var(--highlight);
+}
+
 .query {
   padding: 13px 20px;
   gap: 12px;
@@ -1259,9 +1340,53 @@ textarea {
   margin-top: 11px;
 }
 .discussion .primary {
-  background: #0a635c;
-  color: white;
   gap: 6px;
+}
+.reading-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--brand);
+  pointer-events: none;
+  z-index: 9;
+  transform-origin: left;
+}
+.floating-index {
+  position: fixed;
+  right: 18px;
+  bottom: calc(22px + env(safe-area-inset-bottom));
+  width: 46px;
+  height: 46px;
+  color: var(--paper);
+  background: var(--brand);
+  border-radius: 50%;
+  box-shadow: 0 3px 18px #102f3430;
+  z-index: 7;
+}
+.floating-index:hover {
+  background: var(--ink);
+  color: var(--paper);
+}
+.outline.popup h3 {
+  font-size: 14px;
+  margin: 5px 10px;
+}
+@media (max-width: 870px) {
+  .site-header.reading {
+    transition: transform 0.2s ease;
+  }
+  body:has(.reader.hide-nav) .site-header.reading:not(:focus-within) {
+    transform: translateY(-101%);
+  }
+}
+@media (max-width: 420px) {
+  .search-filters {
+    padding-inline: 14px;
+    font-size: 12px;
+  }
+  .recents {
+    gap: 9px;
+  }
 }
 .mobile,
 .toc-trigger,
@@ -1295,24 +1420,23 @@ textarea {
   }
   .toc-trigger {
     display: inline-flex;
-    margin-left: auto;
-    color: var(--brand);
-    gap: 6px;
   }
   .outline.popup {
     display: block;
-    position: absolute;
-    z-index: 3;
-    right: var(--gutter);
-    top: calc(var(--inset) + 28px);
+    position: fixed;
+    z-index: 7;
+    right: 18px;
+    bottom: calc(80px + env(safe-area-inset-bottom));
     width: min(88%, 320px);
     max-height: min(52dvh, 420px);
     overflow-y: auto;
     scrollbar-width: thin;
-    background: var(--paper);
+    background: color-mix(in srgb, var(--paper) 93%, transparent);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
     padding: 12px;
     box-shadow: 0 8px 30px #102f3421;
-    border: 1px solid var(--border);
+    border: 1px solid var(--glass-edge);
     border-radius: 12px;
   }
   .top,
@@ -1727,8 +1851,8 @@ textarea {
 .account .primary,
 .discussion .primary {
   border-radius: 12px;
-  color: white;
-  background: #056666;
+  color: var(--paper);
+  background: var(--brand);
 }
 .stat-controls,
 .stat-range,

@@ -25,6 +25,7 @@ import {
   MapPin,
 } from 'lucide-vue-next'
 import { categories, notes } from './catalog.js'
+import { useReaderProgress } from './reading.js'
 import { account, api, login, track } from './social.js'
 import NoteActions from './NoteActions.vue'
 import ImageViewer from './ImageViewer.vue'
@@ -55,6 +56,7 @@ const collapsed = ref(false),
   outline = ref(),
   active = ref(''),
   tocOpen = ref(false)
+const { progress, hideNav } = useReaderProgress(props.note, article)
 const copyTimers = new Map()
 async function articleClick(event) {
   const button = event.target.closest('.code-copy')
@@ -468,7 +470,17 @@ onUnmounted(() => {
 })
 </script>
 <template>
-  <div class="reader" :class="{ collapsed: collapsed || !category }">
+  <div
+    class="reader"
+    :class="{ collapsed: collapsed || !category, 'hide-nav': hideNav && !drawer && !tocOpen }"
+  >
+    <div
+      class="reading-progress"
+      role="progressbar"
+      aria-label="阅读进度"
+      :aria-valuenow="progress"
+      :style="{ transform: 'scaleX(' + progress / 100 + ')' }"
+    ></div>
     <div class="mask" v-if="drawer" @click="drawer = false"></div>
     <aside
       v-if="category"
@@ -530,14 +542,17 @@ onUnmounted(() => {
           >
           <button
             v-if="headings.length"
-            class="toc-trigger"
+            class="toc-trigger floating-index"
+            aria-label="本页目录"
             :aria-expanded="tocOpen"
+            aria-controls="mobile-outline"
             @click="tocOpen = !tocOpen"
           >
-            <List />本页目录
+            <X v-if="tocOpen" /><List v-else />
           </button>
         </div>
-        <div v-if="tocOpen" class="outline popup">
+        <div v-if="tocOpen" id="mobile-outline" class="outline popup">
+          <h3>本页目录</h3>
           <a
             v-for="h in headings"
             :key="h.id"

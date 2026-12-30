@@ -1,32 +1,107 @@
 .archive {
   width: min(90%, 1030px);
-  --square: #e5efed;
-  --low: #afdccd;
-  --mid: #72bfac;
-  --high: #3d968e;
-  --peak: #186064;
-  --card: #ffffffb3;
+  --square: #efe8e0;
+  --low: #edc2a3;
+  --mid: #df9272;
+  --high: #be644c;
+  --peak: #823d32;
+  --card: #fffefaad;
   --grid-gap: clamp(2px, 0.25vw, 4px);
 }
 .dark .archive {
-  --square: #28444a;
-  --low: #356d69;
-  --mid: #479e8a;
-  --high: #79cfb0;
-  --peak: #d1efc0;
-  --card: #122f36cc;
+  --square: #493832;
+  --low: #835347;
+  --mid: #b77359;
+  --high: #eda883;
+  --peak: #ffdfae;
+  --card: #302520cc;
 }
-.archive .section-title {
-  padding: clamp(25px, 4vh, 54px) 0 clamp(26px, 4.6vh, 52px);
+.profile {
+  display: flex;
+  gap: clamp(28px, 6vw, 88px);
+  justify-content: center;
+  align-items: center;
+  padding: clamp(38px, 5.5vw, 82px) 0;
 }
-.archive .section-title h1 {
-  font-size: clamp(40px, 4vw, 57px);
-  font-family: 'Songti SC', 'Noto Serif CJK SC', serif;
+.portrait {
+  width: clamp(145px, 16vw, 220px);
+  flex: none;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--paper), transparent 70%);
+  outline: 1px dashed color-mix(in srgb, var(--accent) 42%, transparent);
+  outline-offset: 6px;
+}
+.portrait img {
+  width: 85%;
+}
+.profile .edition {
+  justify-content: flex-start;
+}
+.profile .edition:before {
+  display: none;
+}
+.profile h1 {
+  margin: 9px 0 14px;
+  font:
+    600 clamp(33px, 3.3vw, 49px) / 1.15 'Songti SC',
+    'Noto Serif CJK SC',
+    serif;
+  letter-spacing: 0.025em;
+}
+.profile h1 em {
+  font: italic 1.4em/1 var(--serif);
+  color: var(--brand);
+}
+.profile p {
+  color: var(--text);
+  line-height: 1.95;
+}
+.profile a {
+  display: inline-flex;
+  gap: 9px;
+  align-items: center;
+  padding-bottom: 3px;
+  margin-top: 20px;
+  color: var(--brand);
+  border-bottom: 1px solid var(--accent);
+  font: 520 16px/1.5 var(--display);
+}
+.profile a svg:last-child {
+  width: 16px;
+  transition: transform 0.2s;
+}
+.profile a:hover svg:last-child {
+  transform: translate(2px, -2px);
+}
+.archive-intro {
+  scroll-margin-top: 106px;
+  margin: 12px 6px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px;
+}
+.archive-intro h2 {
+  font-size: 22px;
+  letter-spacing: 0.06em;
+}
+.archive-intro p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.archive-intro span {
+  margin: 0 0.65em;
 }
 .almanac {
   background: var(--card);
-  border: 1px solid var(--border);
-  border-radius: 22px;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--glass-edge);
+  border-radius: 24px;
   padding: 24px clamp(18px, 3vw, 40px) 20px;
   box-shadow: 0 10px 46px #1c4f5307;
 }
@@ -264,16 +339,36 @@
   transform: translate(2px, -2px);
 }
 @media (max-width: 720px) {
-  .archive .section-title h1 {
-    font-size: 38px;
-    margin: 10px auto;
+  .profile {
+    position: relative;
+    display: block;
+    padding: 36px 6px 32px;
   }
-  .archive .section-title p {
+  .profile h1 {
+    font-size: clamp(22px, 7.3vw, 30px);
+    margin: 12px 0 24px;
+  }
+  .portrait {
+    position: absolute;
+    right: 4%;
+    top: 22px;
+    width: clamp(68px, 20vw, 96px);
+  }
+  .profile p {
+    font-size: 14px;
+  }
+  .profile br {
+    display: none;
+  }
+  .profile a {
+    margin-top: 16px;
+    font-size: 15px;
+  }
+  .archive-intro h2 {
+    font-size: 19px;
+  }
+  .archive-intro p {
     font-size: 12px;
-    letter-spacing: 0.015em;
-  }
-  .archive .section-title p span {
-    margin: 0 0.48em;
   }
   .almanac {
     padding: 16px;
@@ -366,7 +461,7 @@
   }
 }
 @media (max-width: 369px) {
-  .archive .section-title p {
+  .archive-intro p {
     font-size: 11px;
   }
   .heat-foot {
@@ -409,18 +504,6 @@
   .archive-line {
     padding-bottom: 9px;
   }
-  .browsing .utility > .writing-link.selected {
-    background: radial-gradient(circle closest-side, #73aeae46 98%, transparent);
-  }
-}
-
-.utility a.writing-link {
-  align-items: center;
-  justify-content: center;
-}
-.browsing .utility .writing-link.selected {
-  background: color-mix(in srgb, var(--brand) 11%, transparent);
-  color: var(--brand);
 }
 @media (max-width: 390px) {
   .browsing .top .utility > :is(button, a) {

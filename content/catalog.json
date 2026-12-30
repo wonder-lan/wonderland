@@ -2,6 +2,8 @@
   {
     "id": "courses",
     "name": "课程笔记",
+    "showWhenEmpty": true,
+    "description": "NJU SE 课程笔记",
     "groups": [
       {
         "id": "coa",
@@ -111,12 +113,13 @@
         "icon": "Network",
         "color": "blue"
       }
-    ],
-    "showWhenEmpty": true
+    ]
   },
   {
     "id": "research",
     "name": "专题整理",
+    "showWhenEmpty": true,
+    "description": "研究分享与专题学习",
     "groups": [
       {
         "id": "papers",
@@ -136,27 +139,28 @@
         "icon": "Wrench",
         "color": "blue"
       }
-    ],
-    "showWhenEmpty": true
+    ]
   },
   {
     "id": "essays",
     "name": "个人随笔",
     "showWhenEmpty": true,
+    "description": "技术实践与生活记录",
     "groups": [
       {
         "id": "tech",
-        "name": "技术小结",
+        "name": "技术实践",
         "icon": "CodeXml",
         "color": "blue",
         "showWhenEmpty": true
       },
       {
         "id": "journal",
-        "name": "实践记录",
+        "name": "技术实践（原实践记录）",
         "icon": "NotebookPen",
         "color": "green",
-        "showWhenEmpty": true
+        "showWhenEmpty": true,
+        "mergeInto": "tech"
       },
       {
         "id": "daily",

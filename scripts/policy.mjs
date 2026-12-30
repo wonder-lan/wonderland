@@ -105,7 +105,7 @@ export function scan(root, override) {
   }
   for (const section of catalog) {
     checked(section.id)
-    if (projects.has(section.id) || ['read', 'archives'].includes(section.id))
+    if (projects.has(section.id) || ['read', 'archives', 'about'].includes(section.id))
       throw Error('项目标识重复或保留 ' + section.id)
     projects.add(section.id)
     for (const group of section.groups) {

@@ -62,13 +62,13 @@ body {
   border: none;
 }
 :is(.cover-tools, .browsing) .utility {
-  gap: clamp(0px, 0.45vw, 8px);
+  gap: 0;
 }
 :is(.cover-tools, .browsing) .utility > :is(button, a) {
   display: grid;
   place-items: center;
   justify-content: center;
-  width: 44px;
+  width: 36px;
   height: 44px;
   padding: 0;
   background: transparent;
@@ -86,6 +86,56 @@ body {
 @media (hover: hover) {
   :is(.cover-tools, .browsing) .utility > :is(button, a):hover svg {
     transform: translateY(-2px);
+  }
+}
+/* A separate profile link keeps the three main entrances focused on writing. */
+.site-header .utility a.about-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-family: Arial, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', SimHei, sans-serif;
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+@media (min-width: 981px) {
+  .site-header .utility a.about-link {
+    width: auto;
+    height: 34px;
+    padding: 0 12px;
+    border-radius: 25px;
+    margin-right: 5px;
+    border: 1px solid var(--glass-edge);
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow:
+      inset 0 1px #fff2,
+      0 2px 8px #11284008;
+  }
+}
+.site-header .utility a.about-link[aria-current] {
+  color: var(--brand);
+  background: var(--tint);
+}
+@media (max-width: 980px) {
+  .browsing .about-link span {
+    display: none;
+  }
+  .site-header.landing .utility .about-link {
+    width: auto;
+    padding: 0 10px;
+  }
+}
+.site-header .utility a.about-link svg {
+  width: 16px;
+  height: 16px;
+}
+@media (pointer: coarse) {
+  .site-header.landing .utility > button {
+    width: 40px;
   }
 }
 .front {
@@ -203,16 +253,20 @@ html:not(.dark) .planet-label {
   display: inline-flex;
   justify-content: center;
   align-items: center;
-  gap: 24px;
-  padding: 12px 22px;
-  font-size: 14px;
+  min-width: 138px;
+  padding: 12px 24px;
+  font-size: 15px;
   font-weight: 550;
   letter-spacing: 0.045em;
   border-radius: 50px;
   color: #fffef9;
   background: #153e46c9;
   border: 1px solid #fbffefce;
-  backdrop-filter: blur(8px);
+  box-shadow:
+    inset 0 1px #fff2,
+    0 3px 14px #05182a17;
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   transition:
     transform 0.2s,
     background-color 0.2s,
@@ -230,9 +284,6 @@ html:not(.dark) .planet-label {
   border-color: #d3e7de;
   transform: translateY(-2px);
   outline-color: white;
-}
-.hero .actions svg {
-  stroke-width: 1.8;
 }
 @container (max-aspect-ratio: 6/5) {
   .intro {
@@ -268,7 +319,6 @@ html:not(.dark) .planet-label {
     font-size: 13px;
     min-width: 115px;
     padding: 10px 16px;
-    gap: 14px;
   }
 }
 @container (max-width: 455px) {
@@ -276,13 +326,9 @@ html:not(.dark) .planet-label {
     gap: 2.3cqw;
   }
   .hero .actions a {
-    min-width: 0;
-    padding: 11px clamp(7px, 2.7cqw, 12px);
-    gap: 1.8cqw;
+    min-width: min(28cqw, 110px);
+    padding: 11px 8px;
     letter-spacing: 0;
-  }
-  .hero .actions svg {
-    width: 15px;
   }
 }
 @container (max-width: 350px) {
@@ -310,59 +356,6 @@ html:not(.dark) .planet-label {
   .hero .actions a {
     padding-block: 7px;
   }
-}
-/* Recreate the photo's soft streaks of sunlight at the page edges. */
-body:has(.reader, .share-page) {
-  --wash-a: #bfd6768a;
-  --wash-b: #9ed9cd75;
-  --wash-c: #e4f18a88;
-  min-height: 100dvh;
-  --reading-wash:
-    linear-gradient(
-      13deg,
-      transparent 60%,
-      color-mix(in srgb, var(--wash-c) 59%, transparent) 66%,
-      transparent 71%
-    ),
-    linear-gradient(
-      14deg,
-      transparent 45%,
-      color-mix(in srgb, var(--wash-a) 40%, transparent) 52%,
-      transparent 60% 75%,
-      var(--wash-b) 81%,
-      transparent 86%
-    ),
-    radial-gradient(ellipse 52% 14% at 4% 4%, var(--wash-c), transparent),
-    radial-gradient(ellipse 43% 38% at 100% 36%, var(--wash-a), transparent),
-    radial-gradient(ellipse 37% 60% at 0% 85%, var(--wash-b), transparent),
-    linear-gradient(159deg, var(--wash-a) -10%, transparent 27% 68%, var(--wash-b)), var(--bg);
-  isolation: isolate;
-}
-/* One viewport-sized canvas. Neither image loading nor article length changes
-   the stops. The sticky header paints the very same top strip. */
-body:has(.reader, .share-page)::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  height: 100vh;
-  height: 100lvh;
-  pointer-events: none;
-  z-index: -1;
-  background: var(--reading-wash);
-  background-repeat: no-repeat;
-}
-.dark body:has(.reader, .share-page) {
-  --wash-a: #59733344;
-  --wash-b: #1b73784d;
-  --wash-c: #77974733;
-}
-body:has(.reader, .share-page) .site-header.reading {
-  background: var(--reading-wash);
-  background-size: 100% 100vh;
-  background-size: 100% 100lvh;
-  background-repeat: no-repeat;
-  background-position: top left;
-  box-shadow: 0 1px color-mix(in srgb, var(--muted) 22%, transparent);
 }
 body:has(.share-page) .reader-menu {
   display: none;
@@ -409,9 +402,6 @@ body:has(.share-page) .reader-menu {
   .top nav {
     gap: 20px;
   }
-  .top .utility {
-    gap: 10px;
-  }
   .top .finder {
     max-width: 164px;
   }
@@ -420,9 +410,6 @@ body:has(.share-page) .reader-menu {
   .top,
   .top nav {
     gap: 14px;
-  }
-  .top .utility {
-    gap: 4px;
   }
   .top .finder {
     width: 34px;
@@ -478,9 +465,6 @@ body:has(.share-page) .reader-menu {
 @media (max-width: 390px) {
   .top .wordmark {
     font-size: 26px;
-  }
-  .top .utility {
-    gap: 3px;
   }
 }
 

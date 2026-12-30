@@ -19,21 +19,25 @@
   z-index: 2;
   bottom: max(env(safe-area-inset-bottom), 3vh);
   right: clamp(18px, 3vw, 54px);
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  border: 1px solid #f3fff08c;
+  width: 44px;
+  height: 44px;
   color: #fcfff6;
-  background: #13383f40;
-  backdrop-filter: blur(6px);
-  transition: 0.2s;
-}
-.hero .movement:hover {
-  background: #123e4ac9;
+  background: none;
+  border: 0;
+  outline-color: currentColor;
 }
 .hero .movement svg {
-  width: 16px;
-  height: 16px;
+  width: 19px;
+  height: 19px;
+  fill: currentColor;
+  stroke-width: 1.5;
+  filter: drop-shadow(0 1px 3px #12383da6);
+  transition: transform 0.18s ease;
+}
+@media (hover: hover) {
+  .hero .movement:hover svg {
+    transform: scale(1.12);
+  }
 }
 .hero .replay {
   font: inherit;

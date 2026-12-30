@@ -26,6 +26,7 @@ test('writing history counts only public notes by latest update, grouped by day 
   assert.equal(grouped.size, 2)
   assert.equal(grouped.get(note.updated).length, 2)
   assert.equal(writingStats([]).years.length, 0)
+  assert.deepEqual(catalogOf([], []).get('@about'), { navigation: true })
   assert.deepEqual(catalogOf([], []).get('@archives'), { navigation: true })
 })
 

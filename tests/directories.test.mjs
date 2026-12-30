@@ -52,15 +52,23 @@ test('essay directory order, original links and visibility survive a catalog-onl
   ).groups
   const { root, dir, add } = fixture(t, 'essays', groups)
   const titles = () => plan(root).categories[0].groups.map((g) => g.name)
-  assert.deepEqual(titles(), ['技术小结', '实践记录', '日常更新'])
+  assert.deepEqual(titles(), ['技术实践', '日常更新'])
   add('journal', 'offline-review-88')
+  add('tech', 'tips', '2026-11-28')
   const { categories } = plan(root)
-  const [tech, practice, daily] = categories[0].groups
-  assert.deepEqual([tech.notes.length, practice.notes.length, daily.notes.length], [0, 1, 0])
-  assert.equal(practice.notes[0].url, '/essays/journal/offline-review-88.html')
+  const [tech, daily] = categories[0].groups
+  assert.equal(daily.notes.length, 0)
+  assert.deepEqual(
+    tech.notes.map((n) => n.url),
+    ['/essays/journal/offline-review-88.html', '/essays/tech/tips.html'],
+  )
   fs.writeFileSync(path.join(dir, 'tech/_policy.yml'), 'listed: false\n')
   fs.writeFileSync(path.join(dir, 'daily/_policy.yml'), 'access: omit\n')
-  assert.deepEqual(titles(), ['实践记录'])
+  assert.deepEqual(titles(), ['技术实践'])
+  assert.deepEqual(
+    plan(root).categories[0].groups[0].notes.map((n) => n.id),
+    ['offline-review-88'],
+  )
   const { catalog } = plan(root)
   assert.deepEqual(
     catalog[0].groups.map((g) => g.showWhenEmpty),
