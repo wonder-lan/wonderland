@@ -2,6 +2,8 @@
 import { Content, withBase } from 'vitepress'
 import { watch, computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import {
+  Maximize2,
+  Minimize2,
   ArrowLeft,
   ArrowRight,
   ChevronRight,
@@ -49,11 +51,14 @@ watch(drawer, async (open) => {
     : document.querySelector('[aria-controls="reader-sidebar"]')
   target?.focus({ preventScroll: true })
 })
-const collapsed = ref(false),
+const quiet = ref(false),
+  docked = ref(false),
+  collapsed = ref(false),
   opened = ref([props.note.groupId]),
   article = ref(),
   headings = ref([]),
   outline = ref(),
+  popup = ref(),
   active = ref(''),
   tocOpen = ref(false)
 const { progress, hideNav } = useReaderProgress(props.note, article)
@@ -130,6 +135,7 @@ function focusResult(e) {
   scroll()
 }
 function scroll() {
+  docked.value = quiet.value && window.scrollY > 182
   floater.value = null
   if (landed) {
     const box = landed.getBoundingClientRect()
@@ -153,9 +159,9 @@ function scroll() {
 }
 // Follow the current heading within its own list without moving the document.
 watch(
-  active,
+  [active, quiet, tocOpen],
   () => {
-    const list = outline.value
+    const list = tocOpen.value ? popup.value : outline.value
     const link = list?.querySelector('[aria-current]')
     if (!link || list.scrollHeight <= list.clientHeight) return
     const row = link.getBoundingClientRect()
@@ -167,8 +173,10 @@ watch(
 )
 // A wider text column changes line wrapping. Keep the paragraph at the top
 // of the reading area in place when the desktop sidebar changes width.
-watch(collapsed, async () => {
-  if (!article.value || !window.scrollY || !desktop?.matches) return
+watch([collapsed, quiet], async () => {
+  if (!article.value || !desktop?.matches) return
+  docked.value = quiet.value && window.scrollY > 182
+  if (!window.scrollY) return
   const block = Array.from(article.value.querySelectorAll('[id]')).find(
     (el) => el.getBoundingClientRect().bottom > 100,
   )
@@ -371,6 +379,15 @@ function outside(e) {
 }
 function escape(e) {
   if (e.key === 'Escape') {
+    if (
+      quiet.value &&
+      !e.defaultPrevented &&
+      !drawer.value &&
+      !tocOpen.value &&
+      !floater.value &&
+      !document.querySelector('dialog[open]')
+    )
+      quiet.value = false
     drawer.value = false
     tocOpen.value = false
     floater.value = null
@@ -472,7 +489,11 @@ onUnmounted(() => {
 <template>
   <div
     class="reader"
-    :class="{ collapsed: collapsed || !category, 'hide-nav': hideNav && !drawer && !tocOpen }"
+    :class="{
+      quiet,
+      collapsed: collapsed || !category,
+      'hide-nav': hideNav && !drawer && !tocOpen,
+    }"
   >
     <div
       class="reading-progress"
@@ -541,6 +562,16 @@ onUnmounted(() => {
             }}</a></template
           >
           <button
+            type="button"
+            class="focus-reading"
+            :class="{ docked }"
+            :aria-pressed="quiet"
+            @click="quiet = !quiet"
+          >
+            <Minimize2 v-if="quiet" aria-hidden="true" /><Maximize2 v-else aria-hidden="true" />
+            {{ quiet ? '退出专注' : '专注阅读' }}
+          </button>
+          <button
             v-if="headings.length"
             class="toc-trigger floating-index"
             aria-label="本页目录"
@@ -551,7 +582,7 @@ onUnmounted(() => {
             <X v-if="tocOpen" /><List v-else />
           </button>
         </div>
-        <div v-if="tocOpen" id="mobile-outline" class="outline popup">
+        <div v-if="tocOpen" ref="popup" id="mobile-outline" class="outline popup">
           <h3>本页目录</h3>
           <a
             v-for="h in headings"
@@ -559,7 +590,7 @@ onUnmounted(() => {
             :href="'#' + h.id"
             :aria-current="active === h.id ? 'location' : undefined"
             @click="tocOpen = false"
-            ><ArrowRight v-if="active === h.id" aria-hidden="true" />{{ h.label }}</a
+            >{{ h.label }}</a
           >
         </div>
         <h1 id="title">{{ note.title }}</h1>
@@ -623,7 +654,7 @@ onUnmounted(() => {
               :key="h.id"
               :href="'#' + h.id"
               :aria-current="active === h.id ? 'location' : undefined"
-              ><ArrowRight v-if="active === h.id" aria-hidden="true" />{{ h.label }}</a
+              >{{ h.label }}</a
             >
           </div>
         </section>

@@ -228,4 +228,5 @@ updated: '2026-12-27'
 - `tests/site.test.mjs` 覆盖发布规则、图片引用、重复段落和检索。
 - `worker/api.mjs` 与 `worker/auth.mjs` 为本机与云端共用的接口，`scripts/social.mjs` 适配本机 SQLite。`tests/social.test.mjs` 检查跨端一致性、登录生命周期、权限与跨年统计。
 - 首页以站主提供的湖岸飞鸟照为原景，以纸质封面为画风参考，用 AI 重绘了低饱和蓝绿色横版和竖版插画。根据封面比例切换构图，深色模式叠加夜色、星点和月牙。首页全屏显示插画、标题和分区入口，工具按钮悬浮在右上角。标题轻微浮动，云影与湖面反光缓慢变化，开启系统的“减少动态效果”后保持静止。原照片不发布。B612 图标和首页 WebP 背景保存在 `docs/.vitepress/theme/art/`。主要色板在 `style.css`，首页和阅读背景在 `landscape.css`，分区颜色和响应式排版在 `sections.css`。
-- 分区中文标题使用 Noto Serif CJK SC SemiBold 的 11 字子集（`art/section-headings.woff`），其他中文回退到系统字体。英文站名和目录序号采用 Instrument Serif（授权见 `art/Instrument-Serif-LICENSE.txt`），辅助字体为 Bricolage Grotesque，功能图标使用 Lucide。字体均由站点本地提供，其他许可见 THIRD-PARTY-NOTICES.txt。
+- 内页使用 Montserrat 可变字体与系统中文无衬线字体。英文站名和分组序号保留 Instrument Serif，首页辅助字体为 Bricolage Grotesque。字体从本站加载，授权见主题目录下的 `art/Montserrat-LICENSE.txt`、`art/Instrument-Serif-LICENSE.txt` 和 THIRD-PARTY-NOTICES.txt。功能图标使用 Lucide。
+- 桌面阅读页宽度超过 1050 像素时，点击正文上方的「专注阅读」收起两侧目录。点击「退出专注」或按 Esc 恢复双侧栏及原有折叠状态。手机端可打开「本页目录」，竖线上的高亮段标记当前章节。

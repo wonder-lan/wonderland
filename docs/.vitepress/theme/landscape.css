@@ -360,13 +360,6 @@ html:not(.dark) .planet-label {
 body:has(.share-page) .reader-menu {
   display: none;
 }
-.doc h1 {
-  font-weight: 680;
-  letter-spacing: 0.012em;
-}
-.doc article {
-  line-height: 2;
-}
 .tree .folder {
   color: var(--ink);
 }
